@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>家庭点餐系统 · 绿意食光</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;background:linear-gradient(145deg,#eef8e7 0%,#d9e8cf 100%);color:#1e3a2f;padding:24px 20px 48px;min-height:100vh}
+        .container{max-width:1600px;margin:0 auto;background:rgba(255,255,255,0.7);backdrop-filter:blur(2px);border-radius:48px;box-shadow:0 20px 35px -12px rgba(40,70,30,0.2);padding:28px 28px 40px;border:1px solid rgba(120,160,100,0.3)}
+        .info-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#f1fce9;padding:18px 24px;border-radius:60px;margin-bottom:32px;box-shadow:0 4px 8px rgba(0,0,0,0.02),inset 0 1px 0 rgba(255,255,255,0.8);border:1px solid #cae3b5;gap:12px}
+        .date-greeting{font-weight:600;font-size:1.3rem;background:#e1f3d4;padding:6px 18px;border-radius:40px;color:#2c5e3f;display:inline-flex;align-items:center;gap:10px}
+        .order-config{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+        .order-config label{font-weight:500;background:white;padding:5px 14px;border-radius:32px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.05);font-size:.95rem}
+        select,input[type="date"],input[type="text"]{background:#fff;border:1px solid #bddba8;border-radius:32px;padding:8px 16px;font-family:inherit;font-weight:500;color:#1e4620;outline:none;cursor:pointer;transition:all .2s}
+        select:focus,input:focus{border-color:#4c9f38;box-shadow:0 0 0 2px rgba(76,159,56,0.2)}
+        button{background:#3f8d3a;border:none;color:white;font-weight:600;padding:8px 24px;border-radius:40px;font-family:inherit;cursor:pointer;transition:all .2s ease;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+        button:hover{background:#2c6e2a;transform:scale(.97);box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+        .submit-btn{background:#2b7a3e;font-size:1rem;padding:10px 32px}
+        .submit-btn:hover{background:#1d5e2c}
+
+        /* 搜索 */
+        .search-bar{display:flex;gap:12px;margin-bottom:20px;align-items:center;flex-wrap:wrap}
+        .search-bar input[type="text"]{flex:1;min-width:200px;padding:10px 20px;font-size:.95rem}
+        .search-count{font-size:.85rem;color:#6a8a6e;font-weight:500;white-space:nowrap}
+
+        /* 分类 */
+        .categories-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;border-bottom:2px solid #c2dfae;padding-bottom:12px}
+        .cat-btn{background:#e9f3e2;color:#2a5e3a;padding:8px 22px;border-radius:40px;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid transparent;box-shadow:none}
+        .cat-btn.active{background:#2f7d32;color:white;box-shadow:0 4px 10px rgba(47,125,50,0.3);border-color:#1f5a21}
+        .cat-btn:hover:not(.active){background:#d4e8c6;border-color:#aacc92}
+        .cat-count{font-size:.75rem;opacity:.7;margin-left:4px}
+
+        /* 菜品网格 */
+        .dishes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-bottom:36px;max-height:62vh;overflow-y:auto;padding:8px 4px}
+        .dishes-grid::-webkit-scrollbar{width:6px}
+        .dishes-grid::-webkit-scrollbar-thumb{background:#b8d4a0;border-radius:10px}
+        .dishes-grid::-webkit-scrollbar-track{background:transparent}
+
+        .dish-card{background:white;border-radius:24px;padding:14px 14px 12px;transition:all .2s;box-shadow:0 4px 10px rgba(0,0,0,0.04);border:1px solid #d0e6be;display:flex;flex-direction:column;gap:8px;position:relative;cursor:default}
+        .dish-card:hover{transform:translateY(-2px);box-shadow:0 12px 20px -6px rgba(60,90,40,0.18);border-color:#9bc47c}
+        .dish-card.selected{border-color:#3f9e3a;background:#f5fdf2;box-shadow:0 4px 14px rgba(63,158,58,0.12)}
+        .dish-card.selected::after{content:'✓';position:absolute;top:10px;right:12px;background:#3f9e3a;color:white;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+        .dish-header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px}
+        .dish-name{font-weight:700;font-size:1.08rem;color:#1d4d2a;letter-spacing:-.2px}
+        .stars{color:#f5b042;font-size:.8rem;letter-spacing:1px}
+        .dish-desc{font-size:.78rem;color:#6a8a6e;line-height:1.4}
+        .dish-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+        .dish-tags{display:flex;gap:4px;flex-wrap:wrap}
+        .tag{font-size:.68rem;padding:2px 8px;border-radius:16px;font-weight:500}
+        .tag-spicy{background:#fde8e8;color:#c0392b}.tag-light{background:#e8f6e0;color:#27ae60}.tag-quick{background:#fef9e7;color:#d4a017}.tag-soup{background:#e8f0fe;color:#2f6cb9}.tag-staple{background:#f3e8ff;color:#7c3aed}.tag-cold{background:#e0f7fa;color:#00838f}.tag-seafood{background:#fff3e0;color:#e65100}
+        .dish-actions{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+        .qty-control{display:flex;align-items:center;gap:6px}
+        .qty-btn{width:28px;height:28px;border-radius:50%;background:#e9f3e2;color:#2a5e3a;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:none}
+        .qty-btn:hover{background:#cce3b9}
+        .qty-num{font-weight:700;font-size:1rem;min-width:18px;text-align:center;color:#1d4d2a}
+        .recipe-btn{background:#eef3e8;border:none;color:#3b7545;font-size:.75rem;padding:5px 12px;border-radius:60px;cursor:pointer;font-weight:500;transition:.15s;box-shadow:none}
+        .recipe-btn:hover{background:#cbe2bb;color:#1f5430;transform:none}
+        .checkbox-label{display:flex;align-items:center;gap:4px;font-size:.85rem;font-weight:500;cursor:pointer}
+        input[type="checkbox"]{width:18px;height:18px;accent-color:#3f9e3a;cursor:pointer}
+
+        /* 摘要 */
+        .summary-section{background:#f6fef0;border-radius:36px;padding:22px 26px;margin-top:20px;border:1px solid #cce3b9;box-shadow:inset 0 1px 4px rgba(0,0,0,0.02),0 4px 10px rgba(0,0,0,0.03)}
+        .summary-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px}
+        .summary-title{font-weight:700;font-size:1.2rem;color:#1d4d2a;display:flex;align-items:center;gap:10px}
+        .badge{background:#2f7d32;color:white;padding:2px 12px;border-radius:20px;font-size:.8rem;font-weight:600}
+        .summary-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;min-height:36px}
+        .summary-chip{background:white;border:1px solid #bddba8;padding:6px 14px;border-radius:32px;font-weight:500;font-size:.85rem;display:flex;align-items:center;gap:6px;transition:all .15s}
+        .summary-chip .chip-qty{background:#e1f3d4;padding:2px 7px;border-radius:12px;font-size:.72rem;font-weight:600;color:#2c5e3f}
+        .summary-chip .chip-remove{background:none;border:none;color:#c0392b;cursor:pointer;font-size:.9rem;padding:0 0 0 3px;font-weight:700;box-shadow:none}
+        .summary-chip .chip-remove:hover{color:#e74c3c;transform:none}
+        .empty-hint{color:#8aaa7e;font-size:.88rem;font-style:italic;padding:8px 0}
+        .summary-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+        .clear-btn{background:#e74c3c;padding:8px 24px}.clear-btn:hover{background:#c0392b}
+
+        /* 历史 */
+        .history-section{background:#fafff6;border-radius:36px;padding:22px 26px;margin-top:24px;border:1px solid #cce3b9}
+        .history-title{font-weight:700;font-size:1.1rem;color:#1d4d2a;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+        .history-list{display:flex;flex-direction:column;gap:8px}
+        .history-item{background:white;border-radius:18px;padding:12px 18px;border:1px solid #d8eac8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;transition:all .15s}
+        .history-item:hover{box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+        .history-info{display:flex;flex-direction:column;gap:3px}
+        .history-date{font-weight:600;color:#2c5e3f;font-size:.9rem}
+        .history-dishes{font-size:.82rem;color:#3b6e45;display:flex;flex-wrap:wrap;gap:4px}
+        .history-dish-tag{background:#e9f3e2;padding:2px 10px;border-radius:14px;font-size:.76rem;font-weight:500}
+        .history-del{background:none;border:1px solid #e0c0c0;color:#c0392b;padding:4px 14px;font-size:.78rem;border-radius:20px;box-shadow:none}
+        .history-del:hover{background:#fde8e8}
+
+        /* Toast */
+        .toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(80px);background:#2f7d32;color:white;padding:14px 32px;border-radius:40px;font-weight:600;box-shadow:0 8px 24px rgba(47,125,50,0.3);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);z-index:100;pointer-events:none}
+        .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+        /* 弹窗 */
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:200}
+        .modal-overlay.open{display:flex}
+        .modal{background:white;border-radius:32px;padding:28px 30px;max-width:440px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,0.15);max-height:85vh;overflow-y:auto}
+        .modal h3{font-size:1.15rem;color:#1d4d2a;margin-bottom:10px}
+        .modal p{font-size:.9rem;color:#4a6e4a;line-height:1.6;margin-bottom:16px}
+        .modal-actions{display:flex;justify-content:flex-end;gap:10px}
+        .modal-cancel{background:#e9f3e2;color:#2a5e3a;box-shadow:none}
+        .modal-cancel:hover{background:#d4e8c6}
+
+        /* 做法弹窗 */
+        .recipe-modal{max-width:560px}
+        .recipe-modal h3{font-size:1.3rem;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+        .recipe-stars{color:#f5b042;font-size:.9rem;margin-bottom:12px}
+        .recipe-section{margin-bottom:16px}
+        .recipe-section h4{font-size:.95rem;color:#2c5e3f;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e1f3d4;display:flex;align-items:center;gap:6px}
+        .recipe-section ul{padding-left:20px;color:#3b6e45;font-size:.88rem;line-height:1.8}
+        .recipe-section ol{padding-left:20px;color:#3b6e45;font-size:.88rem;line-height:1.8}
+        .recipe-section ol li{margin-bottom:4px}
+        .recipe-tip{background:#fef9e7;border-radius:16px;padding:12px 16px;font-size:.84rem;color:#8a6d1b;line-height:1.6;border:1px solid #f5e6a3}
+
+        @media(max-width:768px){
+            body{padding:12px 8px 32px}
+            .container{border-radius:28px;padding:16px 14px 28px}
+            .info-bar{border-radius:24px;padding:14px 16px;flex-direction:column;gap:12px}
+            .date-greeting{font-size:1.1rem}
+            .dishes-grid{grid-template-columns:1fr 1fr;gap:10px;max-height:55vh}
+            .dish-card{border-radius:18px;padding:10px}
+            .summary-section,.history-section{border-radius:24px;padding:14px 12px}
+            .modal{padding:20px;border-radius:24px}
+        }
+        @media(max-width:480px){
+            .dishes-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="info-bar">
+        <div class="date-greeting"><span id="greetIcon">🌿</span><span id="greetText">早上好</span></div>
+        <div class="order-config">
+            <label>📅 <input type="date" id="orderDate"></label>
+            <label>🍽 <select id="mealType"><option value="早餐">早餐</option><option value="午餐" selected>午餐</option><option value="晚餐">晚餐</option><option value="夜宵">夜宵</option></select></label>
+            <label>👤 <select id="orderPerson"><option>爸爸</option><option>妈妈</option><option>儿子</option><option>女儿</option><option>爷爷</option><option>奶奶</option></select></label>
+        </div>
+    </div>
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 搜索菜名、食材、标签…" oninput="onSearch()">
+        <span class="search-count" id="searchCount"></span>
+    </div>
+    <div class="categories-tabs" id="catTabs"></div>
+    <div class="dishes-grid" id="dishesGrid"></div>
+    <div class="summary-section">
+        <div class="summary-header">
+            <div class="summary-title">🧾 当前已选 <span class="badge" id="selectedCount">0</span></div>
+            <div class="summary-actions">
+                <button class="clear-btn" onclick="clearAll()">清空</button>
+                <button class="submit-btn" onclick="submitOrder()">✅ 提交点餐</button>
+            </div>
+        </div>
+        <div class="summary-list" id="summaryList"><div class="empty-hint">还没有选择菜品，快去挑选吧～</div></div>
+    </div>
+    <div class="history-section">
+        <div class="history-title">📋 点餐历史</div>
+        <div class="history-list" id="historyList"><div class="empty-hint">暂无历史记录</div></div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal"><h3 id="modalTitle">确认提交</h3><p id="modalBody"></p><div class="modal-actions"><button class="modal-cancel" onclick="closeModal('confirmModal')">取消</button><button class="submit-btn" id="modalConfirm" onclick="confirmSubmit()">确认</button></div></div>
+</div>
+<div class="modal-overlay" id="recipeModal">
+    <div class="modal recipe-modal" id="recipeContent"></div>
+</div>
+
+<script>
+// ========== 200道菜品数据 ==========
+const DISHES=[
+// ── 猪肉类 (15) ──
+{name:'红烧排骨',cat:'猪肉类',stars:5,desc:'酱香浓郁，肉质酥烂',tags:['spicy'],ingredients:['猪肋排500g','冰糖30g','生抽2勺','老抽1勺','料酒2勺','葱姜蒜适量','八角2个','桂皮1块'],steps:['排骨冷水下锅焯水3分钟，捞出洗净沥干','锅中少油，放入冰糖小火炒至焦糖色','放入排骨翻炒上色，加葱姜蒜、八角、桂皮爆香','加料酒、生抽、老抽翻炒均匀','加入没过排骨的热水，大火烧开后转小火炖40分钟','大火收汁至浓稠，撒葱花出锅'],tip:'焯水时冷水下锅能更好去除血沫；炒糖色要小火慢炒，糖色过深会发苦'},
+{name:'糖醋里脊',cat:'猪肉类',stars:4,desc:'外酥里嫩，酸甜适口',tags:[],ingredients:['猪里脊肉300g','淀粉60g','番茄酱3勺','白醋2勺','白糖2勺','盐适量','鸡蛋1个','面粉30g'],steps:['里脊肉切条，加盐、料酒、蛋液腌制15分钟','裹上淀粉和面粉的混合糊','油温六成热下锅炸至金黄捞出','油温升高复炸一次至酥脆','锅中留少许底油，倒入番茄酱、白醋、白糖和少许水调成糖醋汁','汁液冒泡后倒入里脊快速翻炒裹匀出锅'],tip:'复炸是酥脆的关键；糖醋汁可以提前调好比例'},
+{name:'回锅肉',cat:'猪肉类',stars:4,desc:'辣香下饭，经典川菜',tags:['spicy'],ingredients:['五花肉400g','青蒜苗100g','郫县豆瓣酱2勺','豆豉1勺','甜面酱1勺','生抽1勺','料酒适量','姜片3片'],steps:['五花肉整块冷水下锅，加姜片、料酒煮至八成熟','捞出晾凉后切薄片','锅中少油，放入肉片中小火煸至出油、微卷','推至一边，放郫县豆瓣酱和豆豉炒出红油','加甜面酱、生抽翻炒均匀','放入青蒜苗大火快炒至断生出锅'],tip:'肉煮后放冰箱冷藏更容易切薄片；煸肉要耐心，出油后才香'},
+{name:'红烧肉',cat:'猪肉类',stars:5,desc:'肥而不腻，入口即化',tags:[],ingredients:['五花肉600g','冰糖40g','生抽3勺','老抽1勺','料酒2勺','八角2个','桂皮1小块','香叶2片','姜4片','葱结2个'],steps:['五花肉切3cm方块，冷水下锅焯水后洗净','锅中不放油，肉块下锅小火煸至微黄出油','加冰糖炒糖色，让每块肉裹上糖色','加入姜片、八角、桂皮、香叶爆香','加料酒、生抽、老抽翻炒','加入没过肉的热水和葱结，大火烧开转小火炖60分钟','开盖大火收汁至浓稠'],tip:'全程不要加盐，生抽已有足够咸度；炖的时间越长越软烂'},
+{name:'蒜泥白肉',cat:'猪肉类',stars:4,desc:'蒜香浓郁，肉片薄嫩',tags:['spicy','cold'],ingredients:['五花肉400g','大蒜1整头','生抽3勺','辣椒油2勺','白糖1小勺','香醋1勺','葱姜适量','花椒10粒'],steps:['五花肉整块冷水下锅，加葱姜花椒煮25分钟至熟透','捞出放冰水中浸泡10分钟','大蒜捣成蒜泥，加生抽、香醋、白糖、辣椒油调成蘸料','肉晾干后切成大薄片','摆盘，淋上蒜泥调料即可'],tip:'冰水浸泡让肉质更紧实，切片更容易；蒜泥要现捣现用才香'},
+{name:'锅包肉',cat:'猪肉类',stars:5,desc:'酸甜酥脆，东北名菜',tags:[],ingredients:['猪里脊300g','土豆淀粉100g','白醋3勺','白糖4勺','番茄酱2勺','胡萝卜丝少许','香菜少许','葱姜丝适量'],steps:['里脊肉切大片，用刀背轻拍松散','加盐、料酒腌制10分钟','用土豆淀粉加水调成厚糊，裹满肉片','油温六成热炸至定型捞出，升高油温复炸至金黄酥脆','锅中少油，放葱姜丝爆香','倒入白醋、白糖、番茄酱熬成酸甜汁','快速倒入肉片和胡萝卜丝翻炒裹汁，撒香菜出锅'],tip:'必须用土豆淀粉才能达到酥脆效果；汁不能熬太久，保持爽脆口感'},
+{name:'京酱肉丝',cat:'猪肉类',stars:4,desc:'酱香肉嫩，豆皮包食',tags:['quick'],ingredients:['猪里脊250g','甜面酱3勺','豆腐皮2张','大葱2根','料酒1勺','淀粉1勺','蛋清1个','白糖1小勺'],steps:['里脊切丝，加蛋清、淀粉、料酒抓匀腌15分钟','大葱切细丝泡冰水备用','豆腐皮切方块蒸软','锅中宽油滑炒肉丝至变色捞出','锅中留底油，放甜面酱和白糖小火炒香','倒入肉丝翻炒裹匀','豆腐皮铺底，放肉丝和葱丝卷食'],tip:'甜面酱要小火慢炒去酱味，加少许糖平衡口感'},
+{name:'粉蒸肉',cat:'猪肉类',stars:4,desc:'米粉裹肉，软糯鲜香',tags:[],ingredients:['五花肉500g','蒸肉米粉100g','红薯1个','豆瓣酱1勺','腐乳1块','料酒1勺','姜末适量','葱花适量'],steps:['五花肉切大薄片，加豆瓣酱、腐乳、料酒、姜末拌匀腌30分钟','加入蒸肉米粉拌匀，让每片肉裹满米粉','红薯去皮切厚块铺在碗底','肉片皮朝下码在红薯上','蒸锅大火上汽后蒸90分钟','取出倒扣在盘中，撒葱花'],tip:'红薯垫底吸收肉汁，特别好吃；蒸的时间要足够长肉才软烂'},
+{name:'东坡肘子',cat:'猪肉类',stars:5,desc:'皮糯肉烂，汤汁醇厚',tags:[],ingredients:['猪前肘1个约1kg','冰糖50g','生抽4勺','老抽2勺','料酒3勺','八角3个','桂皮1块','姜片5片','葱段3段'],steps:['肘子整只焯水去血沫，刮净表面','锅中炒糖色，放入肘子滚上色','加入所有香料，倒入料酒、生抽、老抽','加没过肘子的热水，大火烧开','转最小火炖2.5小时至筷子能轻松扎透','大火收汁至浓稠粘稠即可'],tip:'炖的过程中要不时翻面，让肘子均匀上色入味'},
+{name:'叉烧肉',cat:'猪肉类',stars:5,desc:'蜜汁甜香，肉质嫩滑',tags:[],ingredients:['梅花肉500g','叉烧酱3勺','蜂蜜2勺','生抽1勺','蚝油1勺','料酒1勺','蒜末适量'],steps:['梅花肉切长条，用叉子扎孔便于入味','叉烧酱、蜂蜜、生抽、蚝油、料酒、蒜末调成酱汁','肉条放入酱汁腌制至少4小时，最好过夜','烤箱200度预热，肉放烤架上','烤20分钟取出刷一次酱汁，翻面再烤15分钟','最后刷蜂蜜烤5分钟上色','取出静置5分钟切片'],tip:'腌制时间越长越入味；最后刷蜂蜜烤出的焦糖色很诱人'},
+{name:'水煮肉片',cat:'猪肉类',stars:4,desc:'麻辣鲜烫，肉嫩汤红',tags:['spicy'],ingredients:['猪里脊300g','豆芽200g','莴笋1根','郫县豆瓣酱2勺','干辣椒10个','花椒1勺','蒜末2勺','淀粉1勺','蛋清1个'],steps:['里脊切薄片，加蛋清、淀粉、盐腌制15分钟','豆芽和莴笋片焯水铺碗底','锅中油烧热，炒郫县豆瓣酱至出红油','加水烧开，调味后下肉片煮至变色','连汤带肉倒在蔬菜上','另起锅烧热油，放干辣椒、花椒、蒜末炸香','将热油浇在肉片上，滋啦冒烟即成'],tip:'肉片要顺纹切，下锅后不要搅动以免碎；最后淋油要够热才香'},
+{name:'排骨年糕',cat:'猪肉类',stars:4,desc:'排骨酥香，年糕软糯',tags:[],ingredients:['猪小排300g','年糕200g','甜面酱2勺','番茄酱1勺','白糖1勺','生抽1勺','料酒1勺','五香粉少许'],steps:['小排剁小块，加料酒、盐、五香粉腌20分钟','裹薄淀粉，油炸至金黄酥脆','年糕切条，油炸至表面微鼓捞出','锅中放甜面酱、番茄酱、白糖、少许水熬成酱汁','放入排骨和年糕翻炒裹匀'],tip:'上海传统小吃，酱汁浓郁是灵魂'},
+{name:'猪肉炖粉条',cat:'猪肉类',stars:4,desc:'东北炖菜，粉条入味',tags:[],ingredients:['五花肉400g','红薯粉条200g','白菜半棵','酱油2勺','八角2个','花椒少许','姜片3片','葱段适量'],steps:['五花肉切块焯水','锅中炒肉至出油，加姜片葱段八角花椒爆香','加酱油上色，加热水没过肉','大火烧开转小火炖30分钟','粉条提前泡软，白菜切大块','放入白菜和粉条，再炖15分钟至粉条软烂入味'],tip:'粉条要选红薯粉条，口感更劲道；不要炖太久，会糊'},
+{name:'梅菜扣肉',cat:'猪肉类',stars:5,desc:'梅菜吸汁，扣肉酥烂',tags:[],ingredients:['五花肉500g','梅干菜100g','生抽2勺','老抽1勺','蚝油1勺','白糖1勺','料酒1勺','蒜末适量'],steps:['五花肉整块煮至八成熟，取出抹老抽','油炸至表皮起泡金黄，切厚片','梅干菜泡软洗净，炒香加调料','碗底铺肉片（皮朝下），上面铺梅干菜','上锅蒸1.5小时至肉酥烂','取出倒扣在盘中'],tip:'炸的时候小心溅油，可以盖锅盖；蒸越久肉越软'},
+{name:'爆炒猪肝',cat:'猪肉类',stars:3,desc:'嫩滑鲜香，下饭快手',tags:['quick'],ingredients:['猪肝300g','青椒2个','洋葱半个','生抽2勺','料酒1勺','淀粉1勺','姜丝适量','蒜片适量'],steps:['猪肝切薄片，清水浸泡去血水','加料酒、生抽、淀粉抓匀腌10分钟','锅中大火热油，爆香姜丝蒜片','下猪肝快速翻炒至变色捞出','锅中再加油炒青椒洋葱至断生','倒回猪肝，加调料快速翻炒出锅'],tip:'猪肝切薄、大火快炒是嫩的关键，千万不要炒过头'},
+
+// ── 鸡鸭类 (15) ──
+{name:'可乐鸡翅',cat:'鸡鸭类',stars:5,desc:'甜香嫩滑，老少皆宜',tags:['quick'],ingredients:['鸡翅中10个','可乐1罐','生抽2勺','老抽1勺','姜片3片','葱段2段','料酒1勺'],steps:['鸡翅两面划几刀，冷水下锅焯水','锅中少油，放入鸡翅煎至两面金黄','加姜片、葱段爆香，倒入料酒','倒入可乐和生抽、老抽，没过鸡翅','大火烧开转中小火炖20分钟','大火收汁至浓稠即可'],tip:'可乐要用普通可乐，不要用无糖的；收汁时要不停翻动防粘锅'},
+{name:'宫保鸡丁',cat:'鸡鸭类',stars:4,desc:'花生脆爽，微辣鲜香',tags:['spicy'],ingredients:['鸡胸肉300g','花生米50g','干辣椒8个','花椒1小勺','葱段适量','蒜片适量','醋2勺','糖1勺','生抽2勺','淀粉1勺'],steps:['鸡胸肉切丁，加盐、料酒、淀粉腌15分钟','花生米小火炒熟或油炸至酥脆','碗中调宫保汁：醋、糖、生抽、淀粉、少许水','锅中热油，放花椒、干辣椒炒香','下鸡丁快速翻炒至变白','倒入宫保汁翻炒，加葱段蒜片','出锅前撒入花生米翻匀'],tip:'花生米最后放才能保持酥脆；干辣椒不要炒糊'},
+{name:'白切鸡',cat:'鸡鸭类',stars:5,desc:'皮爽肉滑，原汁原味',tags:['light'],ingredients:['三黄鸡1只约1.2kg','姜50g','葱3根','香油1勺','盐适量','冰块适量'],steps:['鸡洗净，锅中水烧开加姜片葱段','将鸡放入，提起再放下反复3次（紧皮）','中小火保持水面微动（不要大沸）煮25分钟','关火焖10分钟','取出立即放入冰水中浸泡15分钟','斩块装盘，配姜葱油蘸碟'],tip:'关键是水不能大开，保持90度左右；冰水浸泡让皮肉收缩更弹爽'},
+{name:'黄焖鸡',cat:'鸡鸭类',stars:4,desc:'酱香浓郁，鸡肉嫩滑',tags:[],ingredients:['三黄鸡半只','香菇8朵','青椒2个','黄焖酱3勺','姜蒜适量','干辣椒3个','料酒1勺'],steps:['鸡肉剁块焯水洗净','香菇泡发，青椒切块','锅中热油，放姜蒜干辣椒爆香','下鸡块翻炒至表面微黄','加黄焖酱和料酒翻炒上色','加入香菇和适量热水，大火烧开','转小火焖25分钟，加青椒焖3分钟即可'],tip:'黄焖酱可以买现成的；也可以用生抽、老抽、蚝油、白糖自调'},
+{name:'辣子鸡',cat:'鸡鸭类',stars:4,desc:'香辣酥脆，越嚼越香',tags:['spicy'],ingredients:['鸡腿肉400g','干辣椒100g','花椒2勺','姜蒜适量','白芝麻1勺','料酒1勺','盐适量','淀粉1勺'],steps:['鸡腿肉切小丁，加盐、料酒、淀粉腌20分钟','干辣椒剪段去籽','鸡丁下油锅炸至金黄酥脆捞出','锅中留少许油，小火炒干辣椒和花椒至香','倒入鸡丁快速翻炒','撒白芝麻、葱花出锅'],tip:'干辣椒要多，和鸡肉的比例几乎1:1才够味；辣椒不要炒糊'},
+{name:'三杯鸡',cat:'鸡鸭类',stars:5,desc:'酱香浓郁，九层塔提香',tags:[],ingredients:['鸡腿2个','九层塔（罗勒）一把','酱油3勺','米酒3勺','麻油3勺','姜片5片','蒜头8瓣','冰糖1勺','干辣椒2个'],steps:['鸡腿剁块','锅中倒麻油，小火煸姜片至卷曲','加蒜头煸香，下鸡块翻炒至表面金黄','加冰糖、酱油、米酒翻匀','转小火焖20分钟至汤汁收浓','大火放入九层塔翻炒几下出锅'],tip:'三杯是指一杯酱油、一杯米酒、一杯麻油；九层塔最后放才香'},
+{name:'口水鸡',cat:'鸡鸭类',stars:4,desc:'麻辣鲜香，口水直流',tags:['spicy','cold'],ingredients:['鸡腿2个','花椒油2勺','辣椒油3勺','生抽2勺','醋1勺','白糖1勺','蒜泥2勺','花生碎1勺','葱花适量','芝麻适量'],steps:['鸡腿冷水下锅煮20分钟，关火焖10分钟','捞出放冰水浸泡15分钟','调口水汁：花椒油、辣椒油、生抽、醋、糖、蒜泥混匀','鸡腿斩块或手撕摆盘','浇上口水汁','撒花生碎、芝麻、葱花'],tip:'冰水浸泡让鸡皮收紧更Q弹；口水汁可以根据口味调整辣度'},
+{name:'啤酒鸭',cat:'鸡鸭类',stars:4,desc:'酒香醇厚，肉质软烂',tags:[],ingredients:['鸭半只','啤酒2罐','姜片5片','八角2个','桂皮1块','干辣椒3个','生抽2勺','老抽1勺','冰糖适量'],steps:['鸭肉剁块焯水洗净','锅中少油炒鸭块至出油微黄','加姜片、八角、桂皮、干辣椒爆香','加冰糖炒上色，倒入生抽老抽','倒入两罐啤酒，大火烧开','转小火炖40分钟至鸭肉酥烂','大火收汁即可'],tip:'啤酒要一次加够；鸭肉本身油多，不需要太多底油'},
+{name:'盐焗鸡',cat:'鸡鸭类',stars:4,desc:'咸香入骨，皮脆肉嫩',tags:[],ingredients:['三黄鸡1只','盐焗鸡粉2勺','粗盐3kg','沙姜粉1勺','五香粉少许','油纸2张'],steps:['鸡洗净擦干，内外抹盐焗粉和沙姜粉腌2小时','粗盐铁锅炒热至烫手','取一半盐铺砂锅底，放油纸','鸡用油纸包好放入，上面盖剩余热盐','盖锅盖小火焗50分钟','取出拆开油纸斩块'],tip:'也可以用电饭锅简易版：鸡抹粉后放电饭锅，按煮饭键即可'},
+{name:'炸鸡排',cat:'鸡鸭类',stars:4,desc:'外酥里嫩，香脆多汁',tags:['quick'],ingredients:['鸡胸肉2块','面包糠100g','鸡蛋2个','面粉50g','黑胡椒粉1勺','盐适量','蒜粉少许'],steps:['鸡胸肉用刀背拍松至均匀厚度','加盐、黑胡椒、蒜粉腌制30分钟','依次裹面粉→蛋液→面包糠','油温170度炸5分钟至金黄','捞出沥油，切条装盘'],tip:'拍松鸡肉让厚度均匀受热一致；裹粉时按压紧实不易脱落'},
+{name:'香菇蒸鸡',cat:'鸡鸭类',stars:4,desc:'清蒸鲜嫩，菌香四溢',tags:['light'],ingredients:['鸡腿2个','干香菇8朵','生抽2勺','蚝油1勺','姜丝适量','料酒1勺','淀粉1勺','葱花适量'],steps:['香菇泡发切半，泡菇水留用','鸡腿剁块，加生抽、蚝油、料酒、淀粉、姜丝拌匀腌20分钟','盘中铺香菇，码上鸡块','倒入2勺泡菇水','蒸锅大火蒸25分钟','撒葱花出锅'],tip:'泡菇水非常鲜，用来蒸比加清水更好吃'},
+{name:'红烧鸡爪',cat:'鸡鸭类',stars:4,desc:'软糯脱骨，酱香浓郁',tags:[],ingredients:['鸡爪500g','冰糖20g','生抽2勺','老抽1勺','蚝油1勺','八角2个','桂皮1小块','干辣椒3个','姜片3片'],steps:['鸡爪剪去指甲对半切，焯水洗净','锅中炒糖色，放鸡爪翻炒上色','加姜片、八角、桂皮、干辣椒爆香','加生抽、老抽、蚝油翻炒','加没过鸡爪的热水大火烧开','转小火炖30分钟至软烂','大火收汁'],tip:'炖够时间才能软糯脱骨；喜欢更软的可以用高压锅压15分钟'},
+{name:'椒麻鸡',cat:'鸡鸭类',stars:4,desc:'椒麻味浓，川味凉菜',tags:['spicy','cold'],ingredients:['鸡腿2个','花椒2勺','小葱5根','姜3片','生抽2勺','香醋1勺','白糖半勺','辣椒油1勺','鸡汤2勺'],steps:['鸡腿加姜葱冷水煮熟，冰水浸泡','花椒用少许油小火炸香，捞出碾碎','小葱切碎与花椒碎混合','加生抽、香醋、白糖、辣椒油、鸡汤调匀','鸡肉撕条或斩块摆盘','浇上椒麻汁'],tip:'花椒要低温炸才香不苦；鸡汤加入酱汁让味道更醇厚'},
+{name:'姜母鸭',cat:'鸡鸭类',stars:5,desc:'姜香暖身，闽台经典',tags:[],ingredients:['番鸭半只','老姜200g','黑麻油3勺','米酒半瓶','枸杞适量','当归2片','盐适量'],steps:['鸭肉剁块焯水','老姜拍扁切大块','锅中倒黑麻油，小火煸姜块至焦香','下鸭块翻炒至表面金黄','倒入米酒，加当归枸杞','大火烧开转小火炖60分钟','最后加盐调味'],tip:'黑麻油和老姜是灵魂；秋冬进补的好选择'},
+{name:'酱鸭腿',cat:'鸡鸭类',stars:4,desc:'酱色红亮，肉质酥香',tags:[],ingredients:['鸭腿2个','生抽3勺','老抽1勺','冰糖20g','八角2个','桂皮1块','香叶2片','姜片5片','葱段适量','料酒2勺'],steps:['鸭腿冷水下锅焯水去血沫','锅中少油炒糖色','放入鸭腿翻炒上色','加姜片、葱段、八角、桂皮、香叶爆香','加料酒、生抽、老抽和适量热水','大火烧开转小火炖45分钟','大火收汁至浓稠'],tip:'鸭腿要选肥一点的，炖出来才不柴'},
+
+// ── 牛羊类 (15) ──
+{name:'红烧牛腩',cat:'牛羊类',stars:5,desc:'软烂入味，浓香四溢',tags:[],ingredients:['牛腩600g','土豆2个','番茄2个','洋葱半个','姜片5片','八角2个','桂皮1块','干辣椒3个','生抽2勺','老抽1勺','料酒2勺'],steps:['牛腩切块冷水下锅焯水，撇浮沫后捞出','锅中少油炒香洋葱、姜片和香料','放入牛腩翻炒，加料酒、生抽、老抽','加没过肉的热水和番茄块','大火烧开转小火炖90分钟','加入土豆块再炖20分钟至软烂','大火收汁调味'],tip:'牛腩一定要炖够时间才软烂；加番茄让汤汁更浓郁'},
+{name:'孜然牛肉',cat:'牛羊类',stars:4,desc:'孜然飘香，烤肉风味',tags:['spicy','quick'],ingredients:['牛里脊250g','孜然粉2勺','辣椒粉1勺','洋葱半个','青红椒各1个','生抽1勺','料酒1勺','淀粉1勺','白芝麻适量'],steps:['牛肉切薄片，加生抽、料酒、淀粉腌15分钟','洋葱青红椒切条','锅中大火热油，快速滑炒牛肉至变色捞出','锅中再炒洋葱和青红椒','倒回牛肉，撒孜然粉、辣椒粉大火翻炒','撒白芝麻出锅'],tip:'大火快炒是牛肉嫩的关键；孜然粉最后放，遇热即香'},
+{name:'番茄炖牛肉',cat:'牛羊类',stars:5,desc:'酸甜浓郁，暖心暖胃',tags:[],ingredients:['牛腱子500g','番茄3个','洋葱1个','番茄酱2勺','姜片4片','八角1个','盐适量','白糖少许'],steps:['牛腱切块焯水洗净','番茄开水烫去皮切块，洋葱切丝','锅中炒香洋葱和姜片','放入牛肉翻炒，加番茄酱炒出红油','加番茄块炒出汁','加热水没过牛肉，八角放入','大火烧开转小火炖90分钟至软烂','加盐和少许糖调味'],tip:'番茄要炒出汁再加水；最后加一点糖能中和酸味'},
+{name:'葱爆羊肉',cat:'牛羊类',stars:4,desc:'大火爆炒，葱香去膻',tags:['quick'],ingredients:['羊腿肉300g','大葱3根','生抽1勺','料酒1勺','醋少许','淀粉1勺','白胡椒粉少许','香油少许'],steps:['羊肉切薄片，加生抽、料酒、淀粉腌15分钟','大葱斜切段','锅中大火热油至冒烟','下羊肉快速翻炒至八成变色','放入葱段继续大火爆炒','加少许醋和白胡椒粉调味','淋香油出锅'],tip:'全程大火快炒，羊肉不能炒老；大葱要后放保持脆感'},
+{name:'手抓羊排',cat:'牛羊类',stars:5,desc:'原汁原味，肉香四溢',tags:[],ingredients:['羊排1kg','姜3大块','花椒1勺','盐适量','小葱3根'],steps:['羊排冷水下锅，加姜块、花椒、葱段','大火烧开撇去浮沫','转中小火煮60分钟至肉熟但不脱骨','捞出趁热撒盐','配蒜醋蘸碟食用'],tip:'好羊排只需清水煮就很鲜美；煮的时候不要加太多调料掩盖肉香'},
+{name:'红焖羊肉',cat:'牛羊类',stars:5,desc:'酱香浓郁，羊肉酥烂',tags:['spicy'],ingredients:['羊肉500g','胡萝卜2根','土豆1个','郫县豆瓣酱1勺','姜片5片','八角2个','桂皮1块','干辣椒5个','料酒2勺','生抽2勺','冰糖适量'],steps:['羊肉切块焯水洗净','锅中炒糖色，放入羊肉翻炒上色','加姜片、八角、桂皮、干辣椒、豆瓣酱炒香','加料酒、生抽，倒入没过肉的热水','大火烧开转小火炖60分钟','加胡萝卜和土豆再炖20分钟','大火收汁'],tip:'羊肉选带骨的更鲜美；胡萝卜配羊肉去膻效果好'},
+{name:'黑椒牛柳',cat:'牛羊类',stars:4,desc:'嫩滑多汁，黑椒浓香',tags:['quick'],ingredients:['牛里脊250g','洋葱半个','青红椒各1个','黑胡椒碎2勺','蚝油1勺','生抽1勺','淀粉1勺','蛋清1个','黄油10g'],steps:['牛肉切条，加蛋清、淀粉、生抽腌20分钟','洋葱、青红椒切条','锅中放黄油化开，大火滑炒牛柳至变色捞出','锅中炒洋葱至透明','加青红椒翻炒，倒回牛柳','加蚝油和大量黑胡椒碎翻炒出锅'],tip:'用黄油煎牛肉香味更好；黑胡椒要现磨的最香'},
+{name:'水煮牛肉',cat:'牛羊类',stars:4,desc:'麻辣水煮，鲜嫩多汁',tags:['spicy'],ingredients:['牛里脊300g','豆芽200g','芹菜2根','郫县豆瓣酱2勺','干辣椒10个','花椒1勺','蒜末2勺','淀粉1勺','蛋清1个'],steps:['牛肉切薄片，加蛋清、淀粉、料酒腌制15分钟','豆芽芹菜焯水铺碗底','锅中炒豆瓣酱出红油，加水烧开','下牛肉片煮至变色，连汤倒在蔬菜上','另起锅烧热油，炸干辣椒、花椒、蒜末至香','热油浇在牛肉上'],tip:'牛肉片要逆纹切，才不会嚼不动；下锅后不要搅拌'},
+{name:'酱牛肉',cat:'牛羊类',stars:5,desc:'酱色红润，切片成型',tags:['cold'],ingredients:['牛腱子1kg','黄酱3勺','生抽3勺','老抽1勺','八角3个','桂皮1块','香叶3片','花椒1勺','干辣椒5个','姜1大块','冰糖20g'],steps:['牛腱整块冷水浸泡2小时去血水','冷水下锅焯水捞出','锅中炒香黄酱，加所有香料','放入牛腱，加生抽、老抽、冰糖','加水没过牛肉，大火烧开转小火卤90分钟','关火浸泡至少2小时（最好过夜）','取出晾凉切片'],tip:'浸泡是入味的关键，不能省略；切片要等完全凉透才能切出漂亮的纹路'},
+{name:'炖羊蝎子',cat:'牛羊类',stars:5,desc:'啃骨吸髓，冬日暖锅',tags:['spicy'],ingredients:['羊蝎子1kg','姜50g','大葱2根','八角3个','花椒1勺','干辣椒5个','豆瓣酱1勺','腐乳1块','料酒3勺','枸杞适量'],steps:['羊蝎子冷水浸泡1小时，焯水洗净','锅中炒姜葱和香料出香','加豆瓣酱和腐乳炒匀','放入羊蝎子翻炒，加料酒','加热水没过骨头，大火烧开','转小火炖2小时至肉酥骨松','加枸杞，可配蔬菜涮煮'],tip:'腐乳去膻增香效果极佳；吃的时候吸骨髓是精华'},
+{name:'土豆炖牛肉',cat:'牛羊类',stars:4,desc:'软烂浓香，家常美味',tags:[],ingredients:['牛肉400g','土豆2个','胡萝卜1根','洋葱半个','番茄1个','生抽2勺','老抽半勺','八角1个','姜片3片'],steps:['牛肉切块焯水','锅中炒香洋葱和姜片','放入牛肉翻炒，加生抽、老抽上色','加番茄块炒出汁，加热水','大火烧开转小火炖60分钟','加土豆和胡萝卜块再炖20分钟','大火收汁'],tip:'土豆不要太早放，会炖化；加番茄让汤底更鲜美'},
+{name:'牛肉丸子汤',cat:'牛羊类',stars:4,desc:'弹牙丸子，清鲜汤底',tags:['soup'],ingredients:['牛肉馅300g','白萝卜半根','姜末1勺','葱花适量','盐适量','胡椒粉少许','淀粉1勺','蛋清1个','香菜适量'],steps:['牛肉馅加姜末、盐、胡椒粉、蛋清、淀粉搅拌上劲','白萝卜切薄片','锅中烧水，水开后转小火','用手挤出丸子下入锅中','丸子浮起后加萝卜片','煮至萝卜透明，加盐调味','撒葱花香菜出锅'],tip:'肉馅要顺一个方向搅打上劲，丸子才弹牙'},
+{name:'咖喱牛肉',cat:'牛羊类',stars:4,desc:'浓郁咖喱，异域风情',tags:[],ingredients:['牛腩400g','土豆2个','胡萝卜1根','洋葱1个','咖喱块100g','椰浆100ml','姜片3片'],steps:['牛腩切块焯水','洋葱切丁炒至透明','放入牛肉翻炒，加姜片','加热水没过牛肉炖60分钟','加土豆胡萝卜块炖15分钟','放入咖喱块搅拌至融化','倒入椰浆搅匀，小火煮5分钟'],tip:'咖喱块要关火后加入搅拌均匀再开火；加椰浆更顺滑浓郁'},
+{name:'烤羊排',cat:'牛羊类',stars:5,desc:'外焦里嫩，孜然飘香',tags:[],ingredients:['法式羊排8根','孜然粉2勺','辣椒粉1勺','迷迭香2枝','蒜泥2勺','橄榄油2勺','盐适量','黑胡椒适量'],steps:['羊排加蒜泥、橄榄油、盐、黑胡椒、迷迭香腌制2小时','烤箱220度预热','羊排放烤盘，撒孜然粉和辣椒粉','烤15分钟（五分熟）或20分钟（七分熟）','取出静置5分钟后食用'],tip:'腌制时间越长越入味；静置让肉汁回流不流失'},
+{name:'涮羊肉',cat:'牛羊类',stars:5,desc:'清汤涮肉，蘸料灵魂',tags:['light'],ingredients:['羊肉卷500g','白菜适量','豆腐1块','粉丝1把','葱姜适量','枸杞适量','芝麻酱3勺','韭菜花1勺','腐乳1块','葱花适量'],steps:['锅中加清水，放葱段、姜片、枸杞烧开','调蘸料：芝麻酱加温水泻开，加韭菜花、腐乳、葱花拌匀','水开后下羊肉卷涮至变色','蘸料食用','蔬菜豆腐粉丝随涮随吃','最后喝汤'],tip:'羊肉现切薄片最鲜美；芝麻酱蘸料是北方涮肉的灵魂'},
+
+// ── 海鲜类 (20) ──
+{name:'蒜蓉大虾',cat:'海鲜类',stars:5,desc:'蒜香四溢，虾肉弹牙',tags:['seafood','quick'],ingredients:['大虾12只','蒜1整头','小米辣2个','料酒1勺','蒸鱼豉油2勺','葱花适量','油适量'],steps:['大虾剪须去虾线，背部剖开','蒜切碎末，分两份','锅中热油爆香一半蒜末','放入大虾煎至两面变红','加料酒和蒸鱼豉油','撒上另一半蒜末和小米辣','盖锅盖焖2分钟，撒葱花'],tip:'一半蒜炒一半蒜最后放，能获得双重蒜香；虾开背容易入味'},
+{name:'清蒸鲈鱼',cat:'海鲜类',stars:5,desc:'原汁原味，鲜嫩清甜',tags:['seafood','light'],ingredients:['鲈鱼1条约500g','葱丝适量','姜丝适量','蒸鱼豉油3勺','料酒1勺','红椒丝少许','香菜少许'],steps:['鲈鱼去鳞去内脏洗净，两面划斜刀','鱼身抹料酒，塞入姜片，盘底放筷子架空','蒸锅大火上汽后放入蒸8分钟','关火虚蒸2分钟再揭盖','倒掉盘中腥水','铺上葱丝姜丝红椒丝','淋上蒸鱼豉油','烧一勺热油浇在葱姜丝上，滋啦冒烟'],tip:'蒸的时间要精确，500g的鱼8分钟刚好；最后热油激香是关键'},
+{name:'红烧鱼块',cat:'海鲜类',stars:4,desc:'鱼肉鲜嫩，酱汁入味',tags:['seafood'],ingredients:['草鱼中段500g','葱姜蒜适量','生抽2勺','老抽半勺','料酒2勺','白糖少许','醋少许'],steps:['鱼块加盐和料酒腌10分钟','锅中多油烧热，鱼块下锅煎至两面金黄','加葱姜蒜爆香','加生抽、老抽、料酒、白糖和适量热水','大火烧开转中火炖10分钟','加少许醋提鲜，大火收汁'],tip:'鱼块先煎定型再炖不容易碎；最后点几滴醋味道更鲜'},
+{name:'油焖大虾',cat:'海鲜类',stars:5,desc:'红亮油润，鲜甜浓郁',tags:['seafood'],ingredients:['大虾500g','番茄酱2勺','生抽1勺','白糖1勺','料酒1勺','姜片3片','葱段适量'],steps:['大虾剪须去虾线，开背','锅中宽油烧热，下虾煎至两面变红捞出','锅中留底油，炒香姜片葱段','加番茄酱炒出红油','放入虾，加料酒、生抽、白糖和少许水','盖盖焖5分钟至汤汁浓稠','大火收汁装盘'],tip:'用番茄酱而不是番茄沙司，颜色更红亮'},
+{name:'糖醋鱼',cat:'海鲜类',stars:4,desc:'外酥里嫩，酸甜适口',tags:['seafood'],ingredients:['鲤鱼1条','淀粉适量','番茄酱3勺','白醋2勺','白糖3勺','盐少许','姜末蒜末适量'],steps:['鱼去鳞洗净，在鱼身两侧切菱形花刀','抹盐和料酒腌10分钟，拍干淀粉','油锅烧至七成热，提尾下锅炸至金黄定型','复炸一次至酥脆，装盘','锅中炒姜蒜末，加番茄酱、白醋、白糖和水调糖醋汁','汁浓时淋在鱼身上'],tip:'花刀深至鱼骨便于入味和炸透；提尾下锅让鱼定型弯曲更美观'},
+{name:'酸菜鱼',cat:'海鲜类',stars:5,desc:'酸辣鲜美，鱼片嫩滑',tags:['seafood','spicy'],ingredients:['草鱼1条','酸菜200g','泡椒5个','姜蒜适量','花椒1勺','干辣椒5个','蛋清1个','淀粉1勺','料酒1勺'],steps:['鱼去骨切薄片，加蛋清、淀粉、盐、料酒腌15分钟','鱼骨剁块，煎至两面金黄加水熬汤','酸菜切碎，锅中炒香泡椒和酸菜','倒入鱼骨汤烧开','下鱼片轻轻拨散，煮至变白捞出装碗','另起锅热油炸花椒干辣椒蒜末浇上'],tip:'鱼片要顺纹切薄，腌好后不要过多搅动；酸菜要炒干水分才香'},
+{name:'蒜蓉粉丝蒸扇贝',cat:'海鲜类',stars:4,desc:'蒜香粉丝，鲜嫩多汁',tags:['seafood','light'],ingredients:['扇贝10个','粉丝1把','蒜1头','蒸鱼豉油2勺','小米辣少许','葱花适量','油适量'],steps:['粉丝温水泡软','扇贝洗净留半壳，铺上粉丝','蒜切碎末，一半油锅炒至金黄','混合生蒜末做成蒜蓉铺在扇贝上','淋上蒸鱼豉油','蒸锅大火蒸6分钟','撒葱花和小米辣，淋热油'],tip:'扇贝不要蒸过久，6分钟足够；蒜蓉分生熟两半风味更丰富'},
+{name:'白灼虾',cat:'海鲜类',stars:4,desc:'清水白灼，鲜甜本味',tags:['seafood','light','quick'],ingredients:['鲜虾500g','姜3片','葱2根','料酒1勺','生抽2勺','姜末适量','蒜末适量','小米辣适量','香油少许'],steps:['锅中烧水，加姜片、葱段、料酒','水开后下虾，煮至虾身弯曲变红（约2分钟）','迅速捞出放冰水中','调蘸碟：生抽加姜末、蒜末、小米辣、香油','蘸食即可'],tip:'冰水浸泡让虾肉更弹牙；虾一定要新鲜才好吃'},
+{name:'香辣蟹',cat:'海鲜类',stars:5,desc:'鲜辣过瘾，蟹香四溢',tags:['seafood','spicy'],ingredients:['螃蟹2只','干辣椒15个','花椒1勺','郫县豆瓣酱2勺','姜蒜适量','葱段适量','料酒2勺','白糖少许'],steps:['螃蟹洗净分切，蟹钳拍裂，切面蘸干淀粉','油锅炸蟹块至变红捞出','锅中炒香干辣椒、花椒、姜蒜和豆瓣酱','放入蟹块翻炒，加料酒和少许糖','加少量水焖5分钟','大火收汁撒葱段出锅'],tip:'蟹切面蘸淀粉能锁住蟹黄不流失；吃的时候配蒜醋更过瘾'},
+{name:'椒盐皮皮虾',cat:'海鲜类',stars:4,desc:'椒盐香脆，壳酥肉嫩',tags:['seafood','quick'],ingredients:['皮皮虾500g','椒盐粉2勺','蒜末1勺','干辣椒5个','葱花适量','油适量'],steps:['皮皮虾洗净沥干','油锅烧至七成热，下皮皮虾炸至壳酥变红捞出','锅中留底油，炒蒜末和干辣椒','倒入皮皮虾，撒椒盐粉大火翻炒','撒葱花出锅'],tip:'一定要沥干水分再炸，否则会溅油；椒盐可以自制：花椒盐一起干炒磨碎'},
+{name:'剁椒鱼头',cat:'海鲜类',stars:5,desc:'鲜辣入味，蒸汽锁鲜',tags:['seafood','spicy'],ingredients:['鲢鱼头1个','剁辣椒4勺','姜末适量','蒜末适量','蒸鱼豉油2勺','料酒1勺','葱花适量'],steps:['鱼头对半剖开洗净，抹料酒和盐腌15分钟','盘底铺姜片，放上鱼头','铺满剁辣椒、姜末、蒜末','蒸锅大火上汽后蒸12分钟','倒掉多余汤汁，淋蒸鱼豉油','撒葱花，淋热油'],tip:'鱼头要选大头鲢鱼；剁椒铺厚一点味道更足'},
+{name:'红烧带鱼',cat:'海鲜类',stars:4,desc:'酥香入味，家常经典',tags:['seafood'],ingredients:['带鱼500g','面粉适量','生抽2勺','老抽半勺','料酒1勺','醋少许','白糖少许','姜蒜适量','葱花适量'],steps:['带鱼洗净切段，加盐和料酒腌15分钟','拍一层薄面粉','油锅煎至两面金黄','加姜蒜炒香','加生抽、老抽、白糖、醋和少许水','中火烧5分钟收汁','撒葱花出锅'],tip:'拍面粉煎不容易碎也不粘锅；带鱼本身够鲜不需要太多调料'},
+{name:'葱油花蛤',cat:'海鲜类',stars:4,desc:'葱油鲜香，鲜嫩爆汁',tags:['seafood','quick'],ingredients:['花蛤500g','大葱2根','姜丝适量','生抽2勺','料酒1勺','小米辣少许','油适量'],steps:['花蛤提前吐沙2小时','锅中水烧开，下花蛤煮至开口捞出','码盘，铺上葱丝、姜丝、小米辣','淋生抽','烧热油浇在葱姜丝上'],tip:'吐沙可以加一勺盐和几滴油加速；开口就捞，过熟肉会缩'},
+{name:'红烧黄鱼',cat:'海鲜类',stars:4,desc:'外焦里嫩，酱香浓郁',tags:['seafood'],ingredients:['大黄鱼1条','生抽2勺','老抽1勺','料酒1勺','白糖少许','姜片4片','葱段适量','蒜片适量'],steps:['黄鱼去鳞洗净，两面划刀抹盐腌10分钟','锅中热油煎至两面金黄','加姜蒜葱爆香','加料酒、生抽、老抽、白糖和热水','中火烧8分钟','大火收汁'],tip:'煎鱼时锅要够热，鱼才不粘；翻面要轻柔以免破皮'},
+{name:'蛤蜊蒸蛋',cat:'海鲜类',stars:4,desc:'滑嫩鲜美，海味十足',tags:['seafood','light'],ingredients:['蛤蜊200g','鸡蛋3个','温水适量','蒸鱼豉油1勺','葱花少许','香油少许'],steps:['蛤蜊煮开口捞出，汤留用并过滤','鸡蛋打散，加1.5倍温蛤蜊汤搅匀过筛','蛤蜊码在盘中，倒入蛋液','盖保鲜膜扎几个孔','蒸锅大火上汽后中火蒸12分钟','淋蒸鱼豉油和香油，撒葱花'],tip:'用蛤蜊汤代替水让蛋更鲜；过筛能去气泡让蛋面光滑'},
+{name:'干锅虾',cat:'海鲜类',stars:4,desc:'干香浓郁，辣味过瘾',tags:['seafood','spicy'],ingredients:['大虾300g','土豆1个','洋葱半个','青红椒各1个','郫县豆瓣酱1勺','干辣椒8个','花椒少许','蒜片姜片适量'],steps:['大虾去虾线开背，油炸至酥脆','土豆切片炸至金黄','锅中炒香豆瓣酱、干辣椒、花椒','加姜蒜片和洋葱炒香','放入虾和土豆片翻炒','加青红椒块快炒出锅','可放酒精灯上保温食用'],tip:'干锅不需要加水，保持干香口感；用酒精炉加热越吃越香'},
+{name:'水煮鱼',cat:'海鲜类',stars:5,desc:'麻辣鲜嫩，鱼片滑嫩',tags:['seafood','spicy'],ingredients:['草鱼1条','豆芽300g','干辣椒20个','花椒2勺','郫县豆瓣酱2勺','蒜末2勺','姜片适量','蛋清1个','淀粉1勺'],steps:['鱼去骨切片，加蛋清、淀粉、盐、料酒腌15分钟','豆芽焯水铺碗底','鱼骨熬汤备用','锅中炒豆瓣酱出红油，加鱼骨汤烧开','下鱼片轻轻拨散煮至变白','连汤带鱼倒在豆芽上','另起锅热油炸花椒干辣椒蒜末至香','热油浇上，滋啦声中飘出麻辣香气'],tip:'鱼片必须腌制上浆才嫩滑；最后热油一定要够烫'},
+{name:'清炒虾仁',cat:'海鲜类',stars:4,desc:'清爽弹牙，原味鲜甜',tags:['seafood','light','quick'],ingredients:['鲜虾仁300g','黄瓜半根','胡萝卜少许','蛋清1个','淀粉1勺','盐适量','料酒1勺','姜片2片'],steps:['虾仁去虾线，加蛋清、淀粉、盐、料酒腌10分钟','黄瓜胡萝卜切片','锅中温油滑入虾仁炒至变色捞出','锅中炒蔬菜至断生','倒回虾仁快速翻炒','加盐调味出锅'],tip:'温油滑炒虾仁才不老；虾仁变色就捞出不要过度翻炒'},
+{name:'铁板鱿鱼',cat:'海鲜类',stars:4,desc:'香辣Q弹，街边美味',tags:['seafood','spicy','quick'],ingredients:['鱿鱼2条','洋葱半个','青红椒各1个','孜然粉1勺','辣椒粉1勺','蒜末1勺','生抽1勺','油适量'],steps:['鱿鱼洗净切花刀再切块，焯水卷起捞出','洋葱青红椒切条','锅中大火热油，爆炒洋葱和青红椒','下鱿鱼大火翻炒','撒孜然粉、辣椒粉、蒜末','加生抽翻炒出锅'],tip:'花刀要切深但不切断；焯水要快，3秒捞出才不老'},
+
+// ── 素菜类 (30) ──
+{name:'蒜蓉西兰花',cat:'素菜类',stars:4,desc:'清爽健康，蒜香宜人',tags:['light','quick'],ingredients:['西兰花1朵','蒜5瓣','蚝油1勺','盐适量','油适量'],steps:['西兰花掰小朵，淡盐水浸泡10分钟','锅中水烧开，加少许油和盐焯水1分钟捞出','锅中热油爆香蒜末','倒入西兰花翻炒','加蚝油和少许水炒匀即可'],tip:'焯水加油能保持翠绿；不要炒太久保持脆嫩'},
+{name:'番茄炒蛋',cat:'素菜类',stars:5,desc:'酸甜多汁，百吃不腻',tags:['quick'],ingredients:['番茄3个','鸡蛋4个','白糖1勺','盐适量','葱花适量','油适量'],steps:['番茄开水烫去皮切块，鸡蛋打散加少许盐','锅中多油烧热，倒入蛋液炒至刚凝固盛出','锅中少油炒番茄至出汁','加白糖和盐翻炒','倒入鸡蛋翻炒均匀','撒葱花出锅'],tip:'鸡蛋要嫩就多放油大火快炒；番茄去皮口感更好'},
+{name:'麻婆豆腐',cat:'素菜类',stars:4,desc:'麻辣鲜烫，豆腐嫩滑',tags:['spicy'],ingredients:['嫩豆腐1块','肉末50g','郫县豆瓣酱1勺','花椒粉1勺','姜蒜末适量','生抽1勺','淀粉水适量','葱花适量'],steps:['豆腐切2cm方块，淡盐水焯1分钟捞出','锅中热油炒肉末至变色','加郫县豆瓣酱和姜蒜末炒出红油','加水烧开，放入豆腐轻轻推动','加生抽调味，小火煮3分钟','淋入淀粉水勾芡','撒花椒粉和葱花'],tip:'豆腐先焯水更不容易碎；勾芡要分两次，汤汁更浓稠'},
+{name:'干煸四季豆',cat:'素菜类',stars:4,desc:'香脆微辣，下饭神器',tags:['spicy'],ingredients:['四季豆400g','干辣椒5个','花椒少许','肉末50g','姜蒜末适量','生抽1勺','盐适量'],steps:['四季豆摘掉两头和筋，掰段','锅中多油，下四季豆炸至表皮起皱捞出','锅中留底油炒肉末至变色','加干辣椒、花椒、姜蒜末爆香','倒回四季豆翻炒','加生抽和盐调味出锅'],tip:'四季豆必须炒熟炒透才安全；煸至起皱才入味'},
+{name:'醋溜土豆丝',cat:'素菜类',stars:4,desc:'酸辣爽口，家常经典',tags:['quick'],ingredients:['土豆2个','干辣椒3个','花椒少许','白醋2勺','盐适量','葱花适量','油适量'],steps:['土豆去皮切细丝，清水浸泡洗去淀粉','锅中热油，放花椒干辣椒爆香捞出','大火下土豆丝快速翻炒','加盐，沿锅边淋入白醋','翻炒至断生（保持脆爽）','撒葱花出锅'],tip:'土豆丝泡水去淀粉才爽脆；醋要沿锅边淋入遇热挥发香气更浓'},
+{name:'地三鲜',cat:'素菜类',stars:4,desc:'东北名菜，三蔬合一',tags:[],ingredients:['茄子2根','土豆1个','青椒2个','蒜末适量','生抽2勺','蚝油1勺','白糖半勺','淀粉水适量'],steps:['茄子滚刀块撒盐腌10分钟挤水，土豆切块，青椒切块','油锅分别炸土豆和茄子至金黄捞出','青椒过油捞出','锅中底油炒蒜末','加生抽、蚝油、白糖和少许水调汁','倒入三样蔬菜翻炒','淋淀粉水勾薄芡出锅'],tip:'茄子腌制去水后更少吸油；也可以少油版本——不炸改煎'},
+{name:'清炒时蔬',cat:'素菜类',stars:3,desc:'当季新鲜蔬菜',tags:['light','quick'],ingredients:['当季蔬菜400g','蒜3瓣','盐适量','油适量'],steps:['蔬菜洗净切段','锅中热油爆香蒜末','大火下蔬菜快速翻炒','加盐调味至断生出锅'],tip:'叶菜类大火快炒保持脆嫩翠绿；不要加水焖煮'},
+{name:'香菇青菜',cat:'素菜类',stars:4,desc:'菌香清新，营养丰富',tags:['light'],ingredients:['小油菜8棵','香菇6朵','蒜3瓣','蚝油1勺','盐适量'],steps:['油菜洗净对半切，香菇切片','锅中水烧开焯油菜至翠绿捞出摆盘','锅中热油炒蒜末和香菇至软','加蚝油和少许水翻炒','将炒好的香菇淋在油菜上'],tip:'油菜焯水不超过30秒保持翠绿；焯水加少许油和盐'},
+{name:'凉拌黄瓜',cat:'素菜类',stars:3,desc:'清脆爽口，开胃小菜',tags:['light','quick','cold'],ingredients:['黄瓜2根','蒜3瓣','小米辣2个','白醋2勺','生抽1勺','白糖1勺','香油1勺','盐适量'],steps:['黄瓜拍碎切段','蒜拍碎切末，小米辣切圈','碗中调汁：白醋、生抽、白糖、盐、香油','黄瓜加蒜末和小米辣','浇入调料汁拌匀','冰箱冷藏15分钟更入味'],tip:'拍碎比切更容易入味；提前冰镇口感更好'},
+{name:'蚝油生菜',cat:'素菜类',stars:3,desc:'鲜嫩翠绿，简单美味',tags:['light','quick'],ingredients:['生菜1棵','蚝油2勺','蒜2瓣','淀粉水少许','油适量'],steps:['生菜洗净掰开','锅中水烧开加油和盐，焯生菜10秒捞出摆盘','锅中少油炒蒜末','加蚝油和少许水烧开','淋入淀粉水勾薄芡','浇在生菜上'],tip:'生菜焯水几秒即可，太久就蔫了；蚝油汁要勾芡才能挂在菜上'},
+{name:'虎皮青椒',cat:'素菜类',stars:4,desc:'微辣焦香，下饭利器',tags:['spicy','quick'],ingredients:['青椒8个','蒜3瓣','生抽2勺','白醋1勺','白糖1勺','盐少许','油少许'],steps:['青椒洗净去蒂不去籽','锅中少油，放入青椒小火煎','不时按压翻面，煎至表皮起虎皮皱纹','推至一边，加蒜末爆香','加生抽、白醋、白糖调汁','翻炒裹匀出锅'],tip:'不放水不放油焖煎出来才是正宗虎皮；青椒不去籽更辣更香'},
+{name:'酸辣土豆丝',cat:'素菜类',stars:4,desc:'酸辣开胃，快手家常',tags:['spicy','quick'],ingredients:['土豆2个','干辣椒5个','花椒少许','白醋2勺','盐适量','姜丝少许','葱花适量'],steps:['土豆切细丝泡清水去淀粉','锅中热油爆香花椒（捞出）和干辣椒','下姜丝和土豆丝大火快炒','加盐，淋白醋翻炒至断生','撒葱花出锅'],tip:'和醋溜做法类似但更辣；关键是大火快炒保持爽脆'},
+{name:'红烧茄子',cat:'素菜类',stars:4,desc:'软糯入味，酱香浓郁',tags:[],ingredients:['茄子2根','蒜4瓣','生抽2勺','老抽半勺','白糖1勺','醋少许','淀粉水适量'],steps:['茄子切滚刀块撒盐腌10分钟去水','锅中多油烧热炸茄子至软捞出','锅中底油炒蒜末','加生抽、老抽、白糖、醋和水调汁','倒入茄子翻炒裹汁','淋淀粉水勾芡出锅'],tip:'茄子腌后挤水能少吸油；少油版可以先用微波炉叮3分钟替代油炸'},
+{name:'炝炒圆白菜',cat:'素菜类',stars:3,desc:'脆爽微辣，下饭快菜',tags:['quick'],ingredients:['圆白菜半个','干辣椒5个','花椒少许','蒜3瓣','白醋1勺','盐适量'],steps:['圆白菜手撕小块','锅中热油爆香花椒、干辣椒、蒜片','大火下圆白菜快速翻炒','加盐和白醋翻炒至断生出锅'],tip:'手撕比刀切更容易入味；全程大火猛炒保持脆爽'},
+{name:'素炒豆角',cat:'素菜类',stars:3,desc:'家常素菜，朴实美味',tags:[],ingredients:['豆角400g','蒜4瓣','干辣椒2个','生抽1勺','盐适量'],steps:['豆角摘段洗净','锅中多油，下豆角炸至起皱捞出','锅中底油炒蒜末和干辣椒','倒回豆角，加生抽和盐翻炒','炒至完全熟透出锅'],tip:'豆角务必炒熟透，生豆角有毒素'},
+{name:'家常豆腐',cat:'素菜类',stars:4,desc:'外焦里嫩，酱香四溢',tags:[],ingredients:['老豆腐1块','五花肉50g','青红椒各1个','郫县豆瓣酱1勺','生抽1勺','蒜苗适量'],steps:['豆腐切三角块，青红椒切片','锅中油煎豆腐至两面金黄','另起锅炒肉末，加豆瓣酱炒红','加青红椒翻炒','放入豆腐，加生抽和少许水','小火焖3分钟入味','加蒜苗翻炒出锅'],tip:'老豆腐先煎再烧不容易碎；豆腐两面煎黄才有焦香味'},
+{name:'蒜苔炒肉',cat:'素菜类',stars:3,desc:'蒜苔脆嫩，肉丝鲜香',tags:['quick'],ingredients:['蒜苔300g','猪肉丝150g','生抽1勺','料酒1勺','淀粉少许','盐适量'],steps:['蒜苔切段，肉丝加生抽料酒淀粉腌10分钟','锅中热油滑炒肉丝至变色捞出','锅中再加油炒蒜苔至断生','倒回肉丝翻炒加盐出锅'],tip:'蒜苔粗的可以先焯水30秒再炒'},
+{name:'韭菜炒鸡蛋',cat:'素菜类',stars:3,desc:'韭香浓郁，鲜嫩快手',tags:['quick'],ingredients:['韭菜200g','鸡蛋3个','盐适量','油适量'],steps:['韭菜洗净切段，鸡蛋打散加盐','锅中多油炒鸡蛋至嫩凝固盛出','锅中再加油，大火炒韭菜至变软','倒入鸡蛋翻炒几下出锅'],tip:'韭菜不耐炒，30秒就够；鸡蛋嫩一点更好吃'},
+{name:'手撕包菜',cat:'素菜类',stars:4,desc:'镬气十足，脆嫩鲜香',tags:['quick'],ingredients:['包菜半个','干辣椒5个','蒜3瓣','白醋1勺','生抽1勺','盐适量'],steps:['包菜手撕小片','锅中大火热油爆香干辣椒蒜片','下包菜大火翻炒','加白醋、生抽、盐快速翻炒','炒至断生微软出锅'],tip:'大火和镬气是灵魂；手撕口感比刀切更好'},
+{name:'松仁玉米',cat:'素菜类',stars:4,desc:'甜糯清香，颗颗分明',tags:['light'],ingredients:['甜玉米粒200g','松子仁50g','青红椒各半个','盐少许','白糖少许'],steps:['松子仁小火干炒至微黄','青红椒切小丁','锅中少油炒玉米粒和青红椒丁','加盐和少许白糖翻炒','出锅前撒松子仁拌匀'],tip:'松子容易炒糊，一定要小火；玉米用罐头的也可以'},
+{name:'白菜豆腐煲',cat:'素菜类',stars:4,desc:'清淡鲜美，暖身暖胃',tags:['light'],ingredients:['白菜半棵','老豆腐1块','粉丝1把','姜片3片','蚝油1勺','盐适量','白胡椒粉少许'],steps:['白菜切块，豆腐切块煎至两面微黄','粉丝温水泡软','砂锅中铺白菜','放入豆腐和粉丝','加姜片、蚝油、盐和适量水','大火烧开转小火炖15分钟','撒白胡椒粉'],tip:'用砂锅炖保温好味道更佳；白菜出水不需要加太多水'},
+{name:'皮蛋豆腐',cat:'素菜类',stars:4,desc:'冰凉爽口，开胃凉菜',tags:['light','quick','cold'],ingredients:['内酯豆腐1盒','皮蛋2个','生抽2勺','香醋1勺','香油1勺','蒜末1勺','小米辣适量','葱花适量'],steps:['内酯豆腐倒扣盘中','皮蛋切小块铺在豆腐上','碗中调汁：生抽、香醋、香油、蒜末、小米辣','浇在豆腐和皮蛋上','撒葱花即可'],tip:'豆腐冰箱冷藏后更好吃；可以加肉松增加口感'},
+{name:'油焖笋',cat:'素菜类',stars:4,desc:'鲜嫩甘甜，春季时令',tags:['light'],ingredients:['春笋400g','生抽2勺','老抽半勺','白糖1勺','油适量'],steps:['春笋去壳切滚刀块焯水去涩','锅中多油烧热，下笋块煎至微焦','加生抽、老抽、白糖和少许水','中火焖10分钟至入味','大火收汁'],tip:'焯水去涩味很重要；油要稍多才叫油焖'},
+{name:'西芹炒百合',cat:'素菜类',stars:4,desc:'清甜爽脆，润肺佳品',tags:['light','quick'],ingredients:['西芹3根','鲜百合2个','枸杞少许','盐适量','油适量'],steps:['西芹切斜段，百合掰开洗净','枸杞温水泡软','锅中热油炒西芹至断生','加百合翻炒30秒','加盐和枸杞翻匀出锅'],tip:'百合不耐炒，稍翻即可；配色清新口感清甜'},
+{name:'干锅花菜',cat:'素菜类',stars:4,desc:'干香焦脆，越嚼越香',tags:['spicy'],ingredients:['花菜1朵','五花肉100g','干辣椒8个','蒜片适量','生抽1勺','蚝油1勺','盐适量'],steps:['花菜掰小朵焯水','五花肉切薄片','锅中煸五花肉至出油微焦','加干辣椒蒜片爆香','下花菜大火翻炒至边缘微焦','加生抽蚝油调味出锅'],tip:'花菜要炒到边缘微焦才好吃；不要加水保持干香'},
+{name:'豆豉鲮鱼油麦菜',cat:'素菜类',stars:4,desc:'豆豉鲜香，油麦菜脆',tags:['quick'],ingredients:['油麦菜1把','豆豉鲮鱼罐头1罐','蒜2瓣','盐少许'],steps:['油麦菜洗净切段','取几块豆豉鲮鱼和豆豉','锅中热油炒蒜末和豆豉','加鲮鱼翻炒碎','大火下油麦菜快炒至断生','加少许盐出锅'],tip:'罐头里的油和豆豉都用上，特别香；3分钟搞定的快手菜'},
+{name:'鱼香茄子',cat:'素菜类',stars:4,desc:'酸甜微辣，鱼香味浓',tags:['spicy'],ingredients:['茄子2根','肉末50g','姜蒜末适量','泡椒3个','郫县豆瓣酱1勺','糖1勺','醋1勺','生抽1勺','淀粉水适量'],steps:['茄子切条，盐腌去水','调鱼香汁：糖、醋、生抽、淀粉水混合','油炸茄条至软捞出','锅中炒肉末和豆瓣酱、泡椒、姜蒜末','倒入茄条翻炒','倒入鱼香汁翻匀出锅'],tip:'鱼香味的关键是泡椒+姜蒜+糖醋的平衡'},
+{name:'擂辣椒皮蛋',cat:'素菜类',stars:4,desc:'湖南经典，香辣过瘾',tags:['spicy','cold'],ingredients:['青椒6个','皮蛋3个','蒜3瓣','生抽1勺','盐少许','油少许'],steps:['青椒干锅或炭火烤至表皮起泡变软','皮蛋煮3分钟冷水剥壳','青椒和皮蛋一起放碗中擂碎','加蒜末、生抽、盐、少许油拌匀'],tip:'青椒用明火烤更香；擂碎不用太细，粗糙口感更好'},
+{name:'木须肉',cat:'素菜类',stars:4,desc:'鸡蛋木耳黄花，经典搭配',tags:['quick'],ingredients:['猪肉丝150g','鸡蛋3个','木耳适量','黄花菜适量','黄瓜半根','葱姜适量','生抽1勺','料酒1勺'],steps:['木耳黄花菜泡发，黄瓜切片','鸡蛋炒嫩盛出','锅中炒肉丝至变色','加葱姜爆香，加木耳黄花菜翻炒','加黄瓜片和鸡蛋','加生抽调味翻匀出锅'],tip:'传统鲁菜做法；木须即木耳的谐音'},
+
+// ── 汤品类 (25) ──
+{name:'番茄蛋花汤',cat:'汤品类',stars:4,desc:'酸甜清香，开胃暖身',tags:['soup','quick'],ingredients:['番茄2个','鸡蛋2个','葱花适量','盐适量','白胡椒粉少许','香油少许'],steps:['番茄去皮切小块','锅中少油炒番茄至出汁','加适量清水大火烧开','鸡蛋打散，关小火缓慢倒入蛋液','轻轻搅动形成蛋花','加盐、白胡椒粉调味','淋香油撒葱花'],tip:'蛋液要关小火后再倒，形成的蛋花才漂亮'},
+{name:'紫菜虾皮汤',cat:'汤品类',stars:3,desc:'鲜美可口，补钙佳品',tags:['soup','quick'],ingredients:['紫菜1小把','虾皮1勺','鸡蛋1个','葱花适量','盐适量','香油少许'],steps:['紫菜撕碎，虾皮洗净','锅中烧开水','下紫菜和虾皮','淋入打散的蛋液','加盐调味','滴香油撒葱花'],tip:'3分钟就搞定；虾皮本身有咸味少放盐'},
+{name:'排骨莲藕汤',cat:'汤品类',stars:5,desc:'滋补养生，清甜温润',tags:['soup'],ingredients:['排骨500g','莲藕2节','姜5片','料酒1勺','盐适量','枸杞适量'],steps:['排骨冷水下锅焯水捞出洗净','莲藕去皮切厚块','砂锅中放排骨、莲藕、姜片','加足量水和料酒大火烧开','转小火炖90分钟','加盐和枸杞再炖5分钟'],tip:'莲藕选粉藕炖出来更绵软；水要一次加够中途不要加冷水'},
+{name:'酸辣汤',cat:'汤品类',stars:4,desc:'酸辣开胃，暖身驱寒',tags:['soup','spicy'],ingredients:['豆腐半块','鸡蛋1个','木耳适量','笋丝适量','火腿丝适量','白胡椒粉1勺','白醋3勺','淀粉水适量','香油少许'],steps:['豆腐、木耳、笋、火腿都切细丝','锅中加水烧开，下所有丝料煮2分钟','加盐、生抽调味','加白胡椒粉和白醋','淋淀粉水勾薄芡','缓缓倒入蛋液形成蛋花','淋香油出锅'],tip:'白胡椒粉是酸辣汤的灵魂；先加醋后勾芡'},
+{name:'冬瓜排骨汤',cat:'汤品类',stars:4,desc:'清热消暑，汤鲜味美',tags:['soup','light'],ingredients:['排骨400g','冬瓜500g','姜4片','葱结2个','盐适量','枸杞适量'],steps:['排骨焯水洗净','冬瓜去皮切厚块','锅中放排骨、姜片、葱结和足量水','大火烧开转小火炖40分钟','加冬瓜块再炖20分钟至透明','加盐和枸杞调味'],tip:'冬瓜后放才不会炖化；冬瓜皮也可以一起炖更清热'},
+{name:'玉米排骨汤',cat:'汤品类',stars:5,desc:'清甜浓郁，营养滋补',tags:['soup'],ingredients:['排骨500g','甜玉米2根','胡萝卜1根','姜4片','料酒1勺','盐适量'],steps:['排骨焯水洗净','玉米切段胡萝卜切块','所有材料放入锅中加足量水','大火烧开转小火炖60分钟','加盐调味'],tip:'玉米的甜味会释放到汤中，不需要其他调料；甜玉米比糯玉米更适合煲汤'},
+{name:'西红柿牛腩汤',cat:'汤品类',stars:5,desc:'番茄浓汤，牛肉软烂',tags:['soup'],ingredients:['牛腩400g','番茄3个','洋葱半个','番茄酱2勺','姜3片','盐适量','香菜适量'],steps:['牛腩切块焯水','番茄去皮切块，洋葱切丁','锅中炒洋葱和姜片','加番茄酱炒出红色','加番茄块炒出汁','放入牛腩加足量热水','大火烧开转小火炖90分钟','加盐，撒香菜'],tip:'番茄酱让汤色更红浓；炖的时间要够长牛肉才软烂'},
+{name:'山药排骨汤',cat:'汤品类',stars:4,desc:'滋补脾胃，清甜绵滑',tags:['soup','light'],ingredients:['排骨400g','铁棍山药1根','姜4片','枸杞适量','盐适量'],steps:['排骨焯水洗净','山药去皮切段（戴手套防痒）','排骨加姜片和水大火烧开转小火炖40分钟','加山药再炖20分钟','加枸杞和盐调味'],tip:'铁棍山药比普通山药更绵糯；削皮戴手套防过敏'},
+{name:'鲫鱼豆腐汤',cat:'汤品类',stars:5,desc:'奶白浓郁，鲜美滋补',tags:['soup'],ingredients:['鲫鱼1条','嫩豆腐1块','姜片5片','葱结2个','料酒1勺','盐适量','白胡椒粉少许','葱花适量'],steps:['鲫鱼去鳞去内脏洗净','锅中热油把鲫鱼两面煎黄','加姜片和料酒','一次性加入足量开水（关键！）','大火煮15分钟至汤色奶白','加豆腐块再煮10分钟','加盐和白胡椒粉','撒葱花'],tip:'加开水是汤变奶白的秘诀；全程大火煮汤才浓白'},
+{name:'萝卜牛杂汤',cat:'汤品类',stars:4,desc:'牛杂软烂，萝卜清甜',tags:['soup'],ingredients:['牛杂500g','白萝卜1根','姜5片','八角1个','桂皮1小块','柱侯酱2勺','盐适量','香菜适量'],steps:['牛杂洗净焯水切块','萝卜切厚块','锅中放牛杂、姜片、八角、桂皮','加水和柱侯酱大火烧开','转小火炖60分钟','加萝卜块再炖30分钟至软烂','加盐撒香菜'],tip:'牛杂要炖够时间才嫩；柱侯酱是广式牛杂的灵魂调料'},
+{name:'海带排骨汤',cat:'汤品类',stars:4,desc:'碘香鲜美，营养补钙',tags:['soup'],ingredients:['排骨400g','干海带50g','姜4片','料酒1勺','盐适量','醋少许'],steps:['海带提前泡发切方块','排骨焯水洗净','锅中放排骨、姜片、料酒和水','大火烧开转小火炖40分钟','加海带再炖20分钟','加盐和几滴醋提鲜'],tip:'加少许醋能帮助钙质释放；海带不要炖太久会太软'},
+{name:'银耳红枣汤',cat:'汤品类',stars:4,desc:'养颜滋润，甜蜜暖心',tags:['soup','light'],ingredients:['银耳1朵','红枣8颗','枸杞适量','冰糖适量'],steps:['银耳提前泡发4小时撕小朵','红枣洗净','锅中放银耳和足量水大火烧开','转小火炖60分钟至汤汁粘稠','加红枣再炖20分钟','加冰糖和枸杞煮5分钟'],tip:'银耳要撕得越碎越容易出胶；小火慢炖是出胶的关键'},
+{name:'菌菇汤',cat:'汤品类',stars:4,desc:'鲜美醇厚，菌香扑鼻',tags:['soup','light'],ingredients:['蟹味菇100g','白玉菇100g','香菇4朵','豆腐半块','姜2片','盐适量','白胡椒粉少许','葱花适量'],steps:['各种菌菇洗净，香菇切片，豆腐切块','锅中少油炒香姜片','放入菌菇翻炒至出水','加适量清水大火烧开','转中火煮10分钟','加豆腐煮5分钟','加盐和白胡椒粉调味撒葱花'],tip:'菌菇混搭比单一品种更鲜美；不需要太多调料保持菌菇本味'},
+{name:'猪肚鸡汤',cat:'汤品类',stars:5,desc:'胡椒暖胃，浓白醇香',tags:['soup'],ingredients:['猪肚1个','鸡半只','白胡椒粒20g','姜1大块','料酒2勺','盐适量','枸杞适量'],steps:['猪肚用面粉和醋反复搓洗干净焯水','鸡斩块焯水','白胡椒粒拍碎','所有材料放入锅中加足量水','大火烧开转小火炖90分钟','猪肚捞出切条放回锅中','加盐和枸杞'],tip:'猪肚一定要洗干净去异味；白胡椒量要足才暖胃'},
+{name:'老鸭汤',cat:'汤品类',stars:4,desc:'清热降火，鸭鲜味浓',tags:['soup','light'],ingredients:['老鸭半只','酸萝卜200g','姜5片','花椒少许','料酒2勺','盐适量','葱花适量'],steps:['鸭肉剁块焯水洗净','酸萝卜切片','锅中放鸭肉、姜片、花椒和水','大火烧开转小火炖60分钟','加酸萝卜再炖30分钟','加盐调味撒葱花'],tip:'老鸭比嫩鸭更适合煲汤；酸萝卜的酸味让汤更开胃'},
+{name:'竹荪鸡汤',cat:'汤品类',stars:5,desc:'竹荪清香，鸡汤浓郁',tags:['soup','light'],ingredients:['土鸡半只','竹荪6根','姜4片','料酒1勺','枸杞适量','盐适量'],steps:['鸡肉剁块焯水','竹荪温水泡软去头尾','锅中放鸡肉、姜片、料酒和水','大火烧开转小火炖60分钟','加竹荪再炖15分钟','加枸杞和盐调味'],tip:'竹荪不要泡太久也不要炖太久，保持脆爽；用土鸡汤底最鲜'},
+{name:'丝瓜蛋汤',cat:'汤品类',stars:3,desc:'清淡鲜甜，夏日首选',tags:['soup','light','quick'],ingredients:['丝瓜1根','鸡蛋2个','枸杞适量','盐适量','香油少许','葱花适量'],steps:['丝瓜去皮切片','锅中少油炒丝瓜至微软','加适量水烧开','淋入打散的蛋液','加盐、枸杞调味','淋香油撒葱花'],tip:'丝瓜熟得快不要炒太久；夏天喝非常清爽'},
+{name:'南瓜小米粥',cat:'汤品类',stars:4,desc:'甜糯养胃，暖心暖腹',tags:['soup','light'],ingredients:['南瓜200g','小米100g','红枣4颗','枸杞适量','冰糖适量'],steps:['南瓜去皮切小块，小米淘洗','锅中加水烧开放入小米','小火煮15分钟后加南瓜和红枣','继续小火煮25分钟至粘稠','加冰糖和枸杞搅匀'],tip:'小米要淘洗但不要搓洗，会损失营养；南瓜煮化后粥更甜糯'},
+{name:'莲藕花生猪蹄汤',cat:'汤品类',stars:5,desc:'胶原丰富，滋补养颜',tags:['soup'],ingredients:['猪蹄1只','莲藕1节','花生50g','姜5片','料酒2勺','盐适量'],steps:['猪蹄剁块焯水洗净','花生提前浸泡2小时','莲藕切厚块','所有材料放入锅中加足量水','大火烧开转小火炖2小时','加盐调味'],tip:'猪蹄要炖2小时以上才软糯；花生提前泡才容易炖烂'},
+{name:'皮蛋瘦肉粥',cat:'汤品类',stars:5,desc:'绵滑浓稠，经典粤粥',tags:['soup'],ingredients:['大米100g','皮蛋2个','猪瘦肉100g','姜丝适量','盐适量','白胡椒粉少许','葱花适量','香油少许'],steps:['大米洗净加少许油和盐腌15分钟','瘦肉切丝加盐和淀粉腌制','皮蛋切小块','锅中烧开水下米，大火烧开转小火熬40分钟','加入皮蛋搅匀煮10分钟','下肉丝快速搅散煮至变白','加盐、白胡椒粉调味','撒葱花淋香油'],tip:'米提前腌制能让粥更绵滑；一个皮蛋先下一个后下，口感更丰富'},
+{name:'羊肉萝卜汤',cat:'汤品类',stars:4,desc:'清炖羊肉，萝卜去膻',tags:['soup'],ingredients:['羊肉500g','白萝卜1根','姜5片','料酒2勺','花椒少许','盐适量','香菜适量','白胡椒粉少许'],steps:['羊肉切块焯水洗净','白萝卜切厚块','锅中放羊肉、姜片、花椒和水','大火烧开转小火炖50分钟','加萝卜块再炖20分钟','加盐和白胡椒粉调味','撒香菜'],tip:'白萝卜配羊肉是经典去膻搭配；冬天喝特别暖身'},
+{name:'胡辣汤',cat:'汤品类',stars:4,desc:'河南经典，胡椒辛辣',tags:['soup','spicy'],ingredients:['牛肉100g','面筋50g','木耳适量','豆腐皮50g','粉条50g','胡椒粉2勺','面粉水适量','醋适量','香油少许'],steps:['牛肉切丁，面筋、木耳、豆腐皮切丝，粉条泡软','锅中炒牛肉丁至变色','加水烧开放入所有配料','小火煮15分钟','加胡椒粉和盐调味','面粉水慢慢倒入勾芡至浓稠','盛碗后加醋和香油'],tip:'胡椒粉要够多才正宗；面粉水勾芡让汤体浓稠'},
+
+// ── 主食类 (25) ──
+{name:'米饭',cat:'主食类',stars:4,desc:'粒粒分明，软糯香甜',tags:['staple'],ingredients:['大米适量','水适量'],steps:['大米洗2-3次至水基本清澈','水量：手指第一关节法（水面到米面的距离约一个指节）','电饭锅正常煮饭即可','煮好后焖10分钟再开盖','用饭勺打散松动'],tip:'不同品种的米加水量不同；新米少放水老米多放水'},
+{name:'蛋炒饭',cat:'主食类',stars:4,desc:'蛋香四溢，粒粒金黄',tags:['staple','quick'],ingredients:['隔夜米饭1大碗','鸡蛋2个','葱花适量','盐适量','生抽少许'],steps:['鸡蛋打散，米饭弄散','锅中多油烧热，倒入蛋液','蛋液半凝固时倒入米饭','大火翻炒，用锅铲压散米粒','加盐和少许生抽调味','撒葱花翻匀出锅'],tip:'隔夜饭水分少最适合炒饭；蛋液半凝固就下饭，每粒米都裹上蛋'},
+{name:'扬州炒饭',cat:'主食类',stars:5,desc:'配料丰富，色香味全',tags:['staple'],ingredients:['隔夜米饭1碗','鸡蛋2个','虾仁50g','火腿丁50g','青豆30g','胡萝卜丁30g','玉米粒30g','葱花适量','盐适量'],steps:['所有配料切小丁，虾仁焯水','鸡蛋炒嫩盛出','锅中炒虾仁和火腿丁','加蔬菜丁翻炒至断生','倒入米饭大火翻炒','加鸡蛋碎和调料翻匀','撒葱花出锅'],tip:'配料要切大小均匀的小丁；米饭要炒得粒粒分明'},
+{name:'番茄鸡蛋面',cat:'主食类',stars:4,desc:'酸甜浓汤，面条顺滑',tags:['staple','quick'],ingredients:['面条200g','番茄2个','鸡蛋2个','葱花适量','盐适量','白糖少许'],steps:['番茄去皮切块，鸡蛋打散','锅中炒鸡蛋盛出','锅中炒番茄至出汁加白糖','加水烧开，下面条煮至合适软度','放入鸡蛋','加盐调味撒葱花'],tip:'番茄要炒出汁汤底才浓；面条不要煮太软'},
+{name:'炸酱面',cat:'主食类',stars:5,desc:'酱香浓郁，北京经典',tags:['staple'],ingredients:['面条300g','猪肉馅200g','干黄酱3勺','甜面酱1勺','黄瓜丝适量','绿豆芽适量','水萝卜丝适量','黄豆少许','姜末适量','葱花适量'],steps:['锅中热油炒肉末至变色出油','加姜末炒香','倒入干黄酱和甜面酱翻炒','加少许水小火熬10分钟至酱香浓郁','面条煮熟过凉水','码上各种菜码','浇上炸酱拌匀食用'],tip:'酱要小火慢熬才香；菜码越丰富越好吃'},
+{name:'饺子',cat:'主食类',stars:5,desc:'皮薄馅大，家的味道',tags:['staple'],ingredients:['饺子皮500g','猪肉馅300g','大白菜300g','姜末适量','葱末适量','生抽2勺','蚝油1勺','香油1勺','盐适量','花椒水适量'],steps:['白菜切碎加盐杀水挤干','肉馅加生抽、蚝油、姜末、花椒水顺一个方向搅打上劲','加白菜碎、葱末、香油拌匀','取饺子皮包入馅料','锅中水烧开下饺子','煮至饺子浮起，加两次凉水再开即熟'],tip:'馅要顺一个方向搅拌才有弹性；花椒水能去腥增香'},
+{name:'红烧牛肉面',cat:'主食类',stars:5,desc:'牛肉软烂，汤浓面劲',tags:['staple'],ingredients:['牛腱肉500g','面条300g','郫县豆瓣酱2勺','番茄1个','生抽2勺','老抽1勺','八角2个','桂皮1小块','姜片4片','葱段适量','小白菜适量'],steps:['牛腱切大块焯水','锅中炒豆瓣酱出红油','加姜葱和香料爆香','放入牛肉和番茄翻炒','加生抽老抽和足量水','大火烧开转小火炖90分钟至软烂','另起锅煮面条','碗中盛牛肉汤底，加面条牛肉和小白菜'],tip:'汤底可以多做些冷冻；面条用碱面或拉面口感最好'},
+{name:'葱油拌面',cat:'主食类',stars:4,desc:'葱油飘香，简单极致',tags:['staple','quick'],ingredients:['面条200g','小葱5根','生抽3勺','老抽1勺','白糖1勺','油3勺'],steps:['小葱切段','锅中倒油，小火放入葱段慢慢炸至焦黄捞出','碗中放生抽、老抽、白糖调成酱汁','面条煮熟捞出','浇上酱汁和葱油','拌匀即可'],tip:'葱要小火慢炸才能出葱油香；拌面时加一勺煮面水更顺滑'},
+{name:'馒头',cat:'主食类',stars:3,desc:'松软暄腾，麦香浓郁',tags:['staple'],ingredients:['中筋面粉500g','酵母5g','白糖20g','温水250ml'],steps:['温水化开酵母和白糖','倒入面粉揉成光滑面团','盖湿布发酵至两倍大','排气后分成剂子揉圆','二次醒发15分钟','冷水上锅蒸，上汽后蒸15分钟','关火后焖3分钟再揭盖'],tip:'关火后千万别立即揭盖，会回缩；揉面要揉透馒头才光滑'},
+{name:'葱油饼',cat:'主食类',stars:4,desc:'层层酥脆，葱香扑鼻',tags:['staple','quick'],ingredients:['面粉300g','热水160ml','葱花适量','盐适量','花椒粉少许','油适量'],steps:['面粉加热水搅拌揉成团醒30分钟','擀成大薄片，刷油撒盐、花椒粉、葱花','卷起切段，每段两头捏紧按扁','擀成薄饼','平底锅少油小火煎至两面金黄'],tip:'用热水和面饼才软；层次多的秘诀是擀薄+卷紧'},
+{name:'炒米粉',cat:'主食类',stars:4,desc:'米粉顺滑，镬气十足',tags:['staple','quick'],ingredients:['干米粉200g','鸡蛋1个','豆芽100g','青菜适量','生抽2勺','老抽半勺','盐适量','葱花适量'],steps:['米粉温水泡软沥干','锅中炒鸡蛋碎盛出','锅中大火炒豆芽和青菜','加入米粉翻炒','淋生抽老抽调色调味','加鸡蛋碎翻匀','撒葱花出锅'],tip:'米粉不要泡太软会断；大火快炒才有镬气'},
+{name:'阳春面',cat:'主食类',stars:3,desc:'清汤素面，朴实温暖',tags:['staple','quick'],ingredients:['面条200g','猪油1勺','生抽2勺','葱花适量','盐少许'],steps:['碗中放猪油、生抽、盐','煮面水烧开，先舀一勺面汤冲入碗中化开调料','面条煮熟捞入碗中','撒葱花'],tip:'猪油是阳春面的灵魂；最朴素的面却最暖心'},
+{name:'韭菜盒子',cat:'主食类',stars:4,desc:'皮脆馅鲜，韭菜飘香',tags:['staple'],ingredients:['面粉300g','热水170ml','韭菜300g','鸡蛋3个','虾皮1勺','盐适量','香油1勺'],steps:['面粉加热水揉团醒30分钟','韭菜切碎，鸡蛋炒碎','韭菜加鸡蛋碎、虾皮、盐、香油拌匀','面团分剂擀圆，放馅对折捏边','平底锅少油煎至两面金黄'],tip:'馅料最后再拌盐，提前加盐韭菜会出水；用热水和面皮更软'},
+{name:'肉包子',cat:'主食类',stars:5,desc:'皮薄汁多，鲜香诱人',tags:['staple'],ingredients:['面粉500g','酵母5g','猪肉馅300g','大葱1根','姜末适量','生抽2勺','蚝油1勺','花椒水3勺','盐适量'],steps:['面粉加酵母温水揉团发酵至两倍大','肉馅加调料和花椒水搅打上劲','加葱花拌匀','面团排气分剂擀皮包馅','褶子收口，二次醒发15分钟','冷水上锅蒸，上汽后蒸18分钟','焖3分钟揭盖'],tip:'花椒水分次加入肉馅会更多汁；包子底部垫油纸不粘'},
+{name:'煎饺',cat:'主食类',stars:4,desc:'底脆馅嫩，冰花闪亮',tags:['staple'],ingredients:['饺子适量','面粉1勺','水适量','油适量'],steps:['平底锅刷油，摆入饺子','小火煎至底部微黄','面粉加水调成稀面糊倒入锅中','盖盖中火煎至水分蒸干','底部形成金黄冰花即可','倒扣盘中'],tip:'面粉水的比例是关键，约1:10；底部焦脆冰花连成一片最好看'},
+{name:'担担面',cat:'主食类',stars:4,desc:'麻辣鲜香，四川名面',tags:['staple','spicy'],ingredients:['面条200g','猪肉末100g','芽菜末50g','芝麻酱1勺','辣椒油2勺','花椒粉1勺','生抽2勺','醋1勺','蒜泥1勺','葱花适量','花生碎适量'],steps:['锅中炒肉末至酥香加芽菜碎翻匀','碗中放芝麻酱、辣椒油、花椒粉、生抽、醋、蒜泥','舀一勺面汤化开调料','面条煮熟捞入碗中','浇上肉末','撒葱花和花生碎拌匀'],tip:'芽菜（碎米芽菜或宜宾芽菜）是灵魂；拌匀后吃最香'},
+{name:'手抓饼',cat:'主食类',stars:4,desc:'层层酥脆，百搭主食',tags:['staple','quick'],ingredients:['面粉300g','热水160ml','冷水40ml','盐少许','油适量'],steps:['热水烫面冷水揉匀醒30分钟','分剂擀薄，抹油卷起再盘成螺旋状','醒15分钟后擀成薄饼','平底锅少油小火煎至两面金黄','用筷子从边缘拍散使层次分开','可以加鸡蛋、生菜、火腿等'],tip:'关键是抹油卷起再盘旋，层次才多；最后拍散层次更明显'},
+{name:'炒年糕',cat:'主食类',stars:4,desc:'年糕软糯，酱汁裹满',tags:['staple','quick'],ingredients:['年糕条300g','白菜叶适量','胡萝卜丝适量','生抽2勺','老抽半勺','蚝油1勺','白糖少许'],steps:['年糕条焯水至软','白菜切丝胡萝卜切丝','锅中炒蔬菜至断生','加年糕翻炒','加生抽老抽蚝油白糖和少许水','翻炒至酱汁裹满年糕'],tip:'年糕不要煮太软炒的时候会粘连'},
+{name:'生煎包',cat:'主食类',stars:5,desc:'底脆顶软，汁水四溅',tags:['staple'],ingredients:['面粉300g','酵母3g','猪肉馅200g','皮冻100g','姜末适量','生抽1勺','芝麻少许','葱花适量'],steps:['面粉加酵母温水揉团发酵','肉馅加皮冻碎和调料拌匀','面团分剂包馅','平底锅刷油排入包子','小火煎至底黄','加水至1/3高度盖盖中火焖','水干后撒芝麻葱花出锅'],tip:'皮冻是汁水的来源；煎的时候听到滋滋声就快好了'},
+{name:'重庆小面',cat:'主食类',stars:4,desc:'麻辣鲜香，山城味道',tags:['staple','spicy'],ingredients:['碱面200g','辣椒油3勺','花椒粉1勺','芝麻酱1勺','蒜泥1勺','姜水1勺','生抽2勺','醋少许','花生碎适量','葱花适量','青菜适量'],steps:['碗中放辣椒油、花椒粉、芝麻酱、蒜泥、姜水、生抽、醋','舀两勺面汤化开','面条煮熟和青菜一起捞入碗中','撒花生碎和葱花','拌匀食用'],tip:'调料要用面汤化开才香滑；辣椒油要用菜籽油熬制的最正宗'},
+
+// ── 凉菜类 (20) ──
+{name:'凉拌木耳',cat:'凉菜类',stars:4,desc:'爽脆弹牙，酸辣开胃',tags:['cold','light'],ingredients:['木耳50g','青红椒各1个','蒜3瓣','白醋2勺','生抽1勺','白糖少许','辣椒油1勺','香油1勺'],steps:['木耳提前泡发洗净焯水','青红椒切丝，蒜切末','调汁：白醋、生抽、白糖、辣椒油、香油混合','所有材料放入大碗加蒜末','浇上调料汁拌匀','冰箱冷藏15分钟更入味'],tip:'木耳泡发不要超过4小时避免细菌滋生；焯水30秒即可'},
+{name:'拍黄瓜',cat:'凉菜类',stars:4,desc:'清脆爽口，蒜香开胃',tags:['cold','quick'],ingredients:['黄瓜2根','蒜4瓣','小米辣3个','白醋2勺','生抽1勺','白糖1勺','香油1勺','盐适量'],steps:['黄瓜洗净用刀拍碎切段','蒜拍碎剁末，小米辣切圈','碗中调汁：白醋、生抽、白糖、盐、香油','黄瓜加蒜末小米辣','浇入调料拌匀','冰箱冷藏10分钟'],tip:'拍碎比切的更容易入味；蒜末现拍现吃最辛香'},
+{name:'白糖番茄',cat:'凉菜类',stars:3,desc:'酸甜冰爽，夏日必备',tags:['cold','quick','light'],ingredients:['番茄3个','白糖3勺'],steps:['番茄洗净切厚片摆盘','均匀撒上白糖','冰箱冷藏20分钟','取出即食'],tip:'最简单的凉菜，选沙瓤番茄最好吃'},
+{name:'老醋花生',cat:'凉菜类',stars:4,desc:'酥脆酸甜，下酒佳品',tags:['cold'],ingredients:['花生米200g','洋葱半个','香菜适量','陈醋3勺','白糖2勺','生抽1勺','香油1勺'],steps:['花生米冷油下锅小火炸至酥脆捞出晾凉','洋葱切小丁，香菜切段','调汁：陈醋、白糖、生抽、香油混合','花生米加洋葱丁和香菜','浇上调料拌匀即食'],tip:'花生米要冷油下锅小火慢炸才均匀酥脆；晾凉后才脆'},
+{name:'凉拌三丝',cat:'凉菜类',stars:3,desc:'三色三味，清爽宜人',tags:['cold','light'],ingredients:['土豆1个','胡萝卜1根','青椒1个','白醋2勺','盐适量','香油1勺','蒜末适量'],steps:['土豆胡萝卜切细丝焯水','青椒切细丝','三丝混合加蒜末','调入白醋、盐、香油拌匀','冰箱冷藏后食用'],tip:'土豆丝焯水后过冰水保持脆爽'},
+{name:'大拌菜',cat:'凉菜类',stars:3,desc:'新鲜蔬菜，爽口健康',tags:['cold','light','quick'],ingredients:['生菜适量','紫甘蓝适量','小番茄适量','黄瓜适量','洋葱适量','油醋汁适量'],steps:['所有蔬菜洗净切块或撕小片','放入大碗混合','浇上油醋汁拌匀即可'],tip:'蔬菜要沥干水分酱汁才挂得住'},
+{name:'香辣牛肉干',cat:'凉菜类',stars:4,desc:'香辣耐嚼，零食下酒',tags:['cold','spicy'],ingredients:['牛腱肉500g','辣椒粉2勺','花椒粉1勺','孜然粉1勺','白芝麻1勺','生抽2勺','老抽1勺','白糖1勺','姜片3片'],steps:['牛腱整块冷水下锅加姜片煮40分钟','捞出晾凉顺纹撕成条','锅中少油炒牛肉丝至干','加辣椒粉、花椒粉、孜然粉翻炒','加生抽、老抽、白糖炒匀','炒至水分收干撒芝麻'],tip:'顺纹撕出来有嚼劲；炒到足够干才耐存放'},
+{name:'棒棒鸡',cat:'凉菜类',stars:4,desc:'麻辣鲜香，鸡肉嫩滑',tags:['cold','spicy'],ingredients:['鸡胸肉2块','芝麻酱2勺','辣椒油2勺','花椒油1勺','生抽2勺','醋1勺','白糖1勺','蒜泥1勺','葱花适量','花生碎适量','黄瓜丝适量'],steps:['鸡胸肉冷水下锅煮熟晾凉','手撕或切片铺在黄瓜丝上','调汁：芝麻酱用温水泻开加辣椒油、花椒油、生抽、醋、糖、蒜泥','浇在鸡肉上','撒花生碎和葱花'],tip:'鸡胸肉不要煮过头会柴；可以关火焖熟更嫩'},
+{name:'凉拌海带丝',cat:'凉菜类',stars:3,desc:'碘香爽口，清凉小菜',tags:['cold','light'],ingredients:['海带丝200g','蒜3瓣','小米辣2个','白醋2勺','生抽1勺','白糖少许','香油1勺','白芝麻适量'],steps:['海带丝焯水3分钟捞出过冰水','蒜切末，小米辣切圈','调汁：白醋、生抽、白糖、香油混合','海带丝加蒜末小米辣','浇上调料拌匀撒芝麻'],tip:'焯水去腥是必须的；过冰水口感更脆爽'},
+{name:'夫妻肺片',cat:'凉菜类',stars:5,desc:'麻辣鲜香，川味经典',tags:['cold','spicy'],ingredients:['牛肉200g','牛杂200g','花生碎适量','辣椒油3勺','花椒粉1勺','芝麻1勺','生抽2勺','白糖少许','蒜泥适量','芹菜碎适量'],steps:['牛肉牛杂加香料卤熟晾凉','切薄片摆盘','调红油汁：辣椒油、花椒粉、生抽、白糖、蒜泥','浇在肉片上','撒花生碎、芝麻、芹菜碎'],tip:'卤料可用八角、桂皮、花椒等；切片要薄才好吃'},
+{name:'糖醋藕片',cat:'凉菜类',stars:4,desc:'酸甜脆爽，清新可口',tags:['cold','light'],ingredients:['莲藕1节','白醋3勺','白糖2勺','盐少许','干辣椒2个','花椒少许'],steps:['莲藕去皮切薄片泡醋水防变色','焯水1分钟捞出过冰水','锅中少油爆香干辣椒花椒','倒入白醋白糖盐调汁','浇在藕片上拌匀','冰箱冷藏入味'],tip:'切薄片口感更脆；泡醋水能保持白色不变黑'},
+{name:'麻辣鸡胗',cat:'凉菜类',stars:4,desc:'脆嫩弹牙，麻辣入味',tags:['cold','spicy'],ingredients:['鸡胗300g','花椒1勺','干辣椒8个','姜片3片','料酒1勺','辣椒油2勺','花椒油1勺','生抽2勺','蒜末适量','葱花适量'],steps:['鸡胗洗净切花刀','冷水下锅加姜片料酒煮熟（约15分钟）','捞出过冰水沥干','调麻辣汁：辣椒油、花椒油、生抽、蒜末','鸡胗切片加调料拌匀','撒葱花'],tip:'鸡胗切花刀容易入味也好看；冰水浸泡更脆'},
+{name:'香油莴笋',cat:'凉菜类',stars:3,desc:'翠绿爽脆，清香可口',tags:['cold','light','quick'],ingredients:['莴笋1根','盐1勺','香油2勺','白醋少许'],steps:['莴笋去皮切细丝或薄片','加盐腌10分钟出水','挤掉水分','加香油和少许白醋拌匀'],tip:'盐腌去水后口感更脆；香油要用纯的小磨香油'},
+{name:'葱拌豆腐',cat:'凉菜类',stars:3,desc:'清爽素净，豆香浓郁',tags:['cold','light','quick'],ingredients:['北豆腐1块','小葱3根','盐适量','香油1勺','花椒油少许'],steps:['北豆腐切小块焯水1分钟','捞出晾凉','小葱切葱花','加盐、香油、花椒油拌匀'],tip:'北豆腐比南豆腐更适合拌；焯水去豆腥味'},
+{name:'红油耳丝',cat:'凉菜类',stars:4,desc:'脆弹爽口，红油飘香',tags:['cold','spicy'],ingredients:['猪耳朵1个','辣椒油3勺','花椒油1勺','生抽2勺','醋1勺','白糖少许','蒜末适量','葱花适量','芝麻适量'],steps:['猪耳加姜葱料酒煮40分钟至熟','捞出晾凉切细丝','调红油汁：辣椒油、花椒油、生抽、醋、糖、蒜末','浇在耳丝上拌匀','撒芝麻和葱花'],tip:'猪耳煮到能用筷子扎透即可，太烂就不脆了'},
+{name:'凉拌金针菇',cat:'凉菜类',stars:4,desc:'丝丝入味，清爽弹滑',tags:['cold','quick'],ingredients:['金针菇300g','蒜3瓣','小米辣2个','生抽2勺','白醋1勺','白糖少许','辣椒油1勺','香油1勺','香菜少许'],steps:['金针菇去根部洗净焯水1分钟','捞出过冰水沥干','蒜末、小米辣圈放上','调汁：生抽、白醋、白糖、辣椒油、香油','浇上调料汁拌匀','撒香菜'],tip:'焯水后过冰水保持脆嫩口感；也可以加黄瓜丝'},
+{name:'蒜蓉蒸茄子',cat:'凉菜类',stars:4,desc:'蒜香浓郁，茄肉绵软',tags:['cold','light'],ingredients:['茄子2根','蒜1头','小米辣2个','生抽2勺','香醋1勺','白糖少许','香油1勺','葱花适量'],steps:['茄子对半切开蒸10分钟至软','晾凉后撕成条状摆盘','蒜切碎末加小米辣','调汁：生抽、香醋、白糖、香油混合加蒜末','浇在茄条上','撒葱花'],tip:'蒸比煮更保留茄子风味；蒜泥生用最辛辣开胃'},
+
+// ── 饮品甜品类 (20) ──
+{name:'酸梅汤',cat:'饮品甜品',stars:4,desc:'冰爽解腻，开胃生津',tags:['quick'],ingredients:['乌梅30g','山楂20g','甘草5g','陈皮5g','冰糖80g','桂花少许','水2L'],steps:['所有材料（除冰糖桂花）洗净浸泡30分钟','连浸泡水一起倒入锅中大火烧开','转小火煮40分钟','加冰糖搅拌至融化','过滤渣滓','晾凉后撒干桂花','冰箱冷藏后饮用'],tip:'材料提前浸泡能更好出味；冰镇后口感最佳'},
+{name:'绿豆汤',cat:'饮品甜品',stars:4,desc:'消暑降火，甜蜜清凉',tags:['light'],ingredients:['绿豆200g','冰糖适量','水适量'],steps:['绿豆洗净浸泡2小时','锅中加水大火烧开放入绿豆','大火煮15分钟至绿豆开花','加冰糖搅拌','可继续煮至绿豆沙化或保留颗粒感','晾凉冰箱冷藏'],tip:'绿豆不泡也行但要多煮；想保持翠绿色就用纯净水煮'},
+{name:'银耳莲子羹',cat:'饮品甜品',stars:5,desc:'养颜润肺，甜糯可口',tags:['light'],ingredients:['银耳1朵','莲子50g','红枣6颗','枸杞适量','冰糖适量'],steps:['银耳提前泡发4小时撕碎','莲子去芯泡1小时','锅中放银耳和足量水大火烧开','转小火炖60分钟至出胶','加莲子和红枣再炖30分钟','加冰糖和枸杞煮5分钟'],tip:'银耳撕越碎越容易出胶；全程小火慢炖是出胶的关键'},
+{name:'鲜榨橙汁',cat:'饮品甜品',stars:4,desc:'新鲜维C，酸甜可口',tags:['quick'],ingredients:['橙子3个','蜂蜜适量','冰块适量'],steps:['橙子洗净切半','用榨汁器压出橙汁','过滤果肉渣（可选）','加蜂蜜和冰块搅匀'],tip:'选脐橙或血橙最甜；现榨现喝维C含量最高'},
+{name:'红豆沙',cat:'饮品甜品',stars:4,desc:'绵密甜蜜，暖心暖胃',tags:[],ingredients:['红豆200g','冰糖100g','陈皮1小块','水适量'],steps:['红豆浸泡过夜','锅中加水和陈皮大火烧开放入红豆','转小火煮90分钟至红豆软烂','加冰糖搅拌至融化','可以用搅拌机打成沙或保留颗粒'],tip:'红豆泡过夜更容易煮烂；陈皮增香去腻'},
+{name:'桂花酒酿圆子',cat:'饮品甜品',stars:5,desc:'酒酿甜香，圆子软糯',tags:[],ingredients:['酒酿200g','小汤圆200g','鸡蛋1个','干桂花少许','冰糖适量','枸杞适量'],steps:['锅中烧开水下小汤圆煮至浮起','加酒酿和冰糖搅匀','打入鸡蛋花','加枸杞','盛碗后撒干桂花'],tip:'酒酿不要久煮会失去酒香；桂花最后撒保持香气'},
+{name:'杨枝甘露',cat:'饮品甜品',stars:5,desc:'芒果椰香，港式经典',tags:[],ingredients:['芒果2个','西柚半个','椰浆200ml','牛奶100ml','白糖适量','西米50g'],steps:['西米煮至透明过冰水','一个芒果切丁，一个芒果打成泥','西柚取果肉','芒果泥加椰浆、牛奶、白糖搅匀','碗中放西米和芒果丁','倒入芒果椰浆糊','放上西柚果肉'],tip:'用熟透的芒果最甜；西柚的酸味是点睛之笔'},
+{name:'双皮奶',cat:'饮品甜品',stars:5,desc:'奶香浓郁，滑嫩如丝',tags:[],ingredients:['全脂牛奶500ml','蛋清3个','白糖30g'],steps:['牛奶小火加热至边缘冒泡（不要沸腾）','倒入碗中晾凉至表面结奶皮','沿碗边缓缓倒出牛奶（保留奶皮）','蛋清加糖打散（不要打发）','蛋清液与牛奶混合过滤','沿碗边缓缓倒回碗中让奶皮浮起','盖保鲜膜蒸15分钟','冷藏后食用更佳'],tip:'全脂牛奶才能结出厚奶皮；蛋清不能打发只需打散'},
+{name:'芒果西米露',cat:'饮品甜品',stars:4,desc:'热带风味，甜蜜清凉',tags:[],ingredients:['芒果2个','西米80g','椰浆150ml','牛奶100ml','白糖适量'],steps:['西米煮至中心一点白芯时关火焖至透明','过冰水沥干','芒果一半切丁一半打泥','碗中放西米和芒果丁','倒入椰浆、牛奶和芒果泥搅匀','冰箱冷藏后食用'],tip:'西米要大水煮边搅拌防粘；冰镇后更好喝'},
+{name:'红糖姜茶',cat:'饮品甜品',stars:3,desc:'驱寒暖宫，冬日暖饮',tags:['quick'],ingredients:['老姜50g','红糖30g','红枣4颗','水500ml'],steps:['老姜切片拍扁','锅中加水放姜片和红枣','大火烧开转小火煮20分钟','加红糖搅拌至融化','趁热饮用'],tip:'姜要用老姜辛辣更强；经期或受寒后喝最合适'},
+{name:'冰粉',cat:'饮品甜品',stars:4,desc:'清凉Q弹，夏日消暑',tags:['quick'],ingredients:['冰粉粉40g','水1L','红糖100g','水200ml（熬红糖）','花生碎适量','葡萄干适量','芝麻适量','山楂片适量'],steps:['冰粉粉加少许凉水搅匀','倒入沸水中搅拌均匀','晾凉后冰箱冷藏至凝固（约2小时）','红糖加水小火熬成红糖水晾凉','冰粉切块舀入碗中','浇红糖水','加花生碎、葡萄干、芝麻、山楂片'],tip:'搅拌要充分冰粉才不会分层；配料越丰富越好吃'},
+{name:'桃胶皂角米羹',cat:'饮品甜品',stars:4,desc:'胶质丰富，养颜佳品',tags:['light'],ingredients:['桃胶20g','皂角米20g','银耳半朵','红枣4颗','冰糖适量','枸杞适量'],steps:['桃胶皂角米分别浸泡12小时至涨发','银耳泡发撕碎','去除桃胶中杂质','锅中加水放银耳先煮30分钟','加桃胶、皂角米和红枣炖40分钟','加冰糖和枸杞煮5分钟'],tip:'桃胶一定要泡够时间才能涨透；胶原满满的养颜甜品'},
+{name:'蜂蜜柠檬水',cat:'饮品甜品',stars:3,desc:'酸甜爽口，美白养颜',tags:['quick'],ingredients:['柠檬2个','蜂蜜适量','温水或冰水适量','薄荷叶少许'],steps:['柠檬用盐搓洗表皮切片','杯中放柠檬片','加温水（不超过60度以保留维C）','加蜂蜜搅匀','放薄荷叶装饰'],tip:'蜂蜜不要用热水冲会破坏营养；柠檬搓洗去蜡'},
+{name:'奶茶',cat:'饮品甜品',stars:4,desc:'茶香奶香，丝滑顺口',tags:['quick'],ingredients:['红茶包2个','全脂牛奶200ml','水200ml','白糖或蜂蜜适量'],steps:['水烧开后放入红茶包泡5分钟','取出茶包（不要挤压避免苦涩）','加入牛奶小火加热至微冒泡','加糖搅匀','可加珍珠或椰果'],tip:'用阿萨姆或锡兰红茶最香；牛奶最后加且不要煮沸'},
+{name:'芋圆甜汤',cat:'饮品甜品',stars:5,desc:'Q弹芋圆，暖心甜品',tags:[],ingredients:['芋头200g','紫薯200g','红薯200g','木薯淀粉适量','红豆适量','椰浆适量','红糖适量'],steps:['芋头紫薯红薯分别蒸熟压泥','各加木薯淀粉揉成面团','搓成小圆条切小段','煮红豆至软烂','锅中煮芋圆至浮起变透明','碗中放红豆和芋圆','加红糖水和椰浆'],tip:'木薯淀粉是Q弹的关键不能用其他淀粉替代；芋圆多做冷冻保存'},
+{name:'豆浆',cat:'饮品甜品',stars:4,desc:'浓醇豆香，营养早餐',tags:['light'],ingredients:['黄豆80g','水适量','白糖适量'],steps:['黄豆浸泡过夜','倒入豆浆机加水打浆','煮沸后转小火煮10分钟（一定要煮熟）','过滤豆渣','加白糖调味'],tip:'生豆浆有毒素必须彻底煮沸；泡过夜的豆子出浆率更高'},
+{name:'龟苓膏',cat:'饮品甜品',stars:3,desc:'清热去火，微苦回甘',tags:['light'],ingredients:['龟苓膏粉50g','水700ml','蜂蜜或炼乳适量'],steps:['龟苓膏粉加少许凉水搅匀成糊','锅中烧开剩余的水','倒入龟苓膏糊搅拌均匀','煮至沸腾后关火','倒入容器冷却后冰箱冷藏凝固','切小块加蜂蜜或炼乳食用'],tip:'凉水先化开粉再倒热水，不容易结块；配炼乳口感最佳'},
+{name:'八宝粥',cat:'饮品甜品',stars:4,desc:'软糯香甜，养生佳品',tags:[],ingredients:['大米50g','糯米30g','红豆30g','绿豆30g','花生30g','莲子20g','红枣6颗','桂圆干10颗','冰糖适量'],steps:['红豆绿豆花生莲子提前泡4小时','所有干料放入锅中加足量水','大火烧开转小火熬60分钟','中间搅拌几次防粘底','加红枣桂圆再煮15分钟','加冰糖搅匀'],tip:'提前泡豆子能大大缩短煮制时间；用砂锅或电炖锅效果最好'},
+{name:'糖水鸡蛋',cat:'饮品甜品',stars:3,desc:'甜润滑嫩，简单营养',tags:['quick'],ingredients:['鸡蛋2个','红糖2勺','姜2片','水500ml','枸杞适量'],steps:['锅中水烧至微微冒泡（未沸腾）','轻轻打入鸡蛋，不要搅动','小火煮3分钟至蛋白凝固','加红糖和姜片','再煮2分钟加枸杞'],tip:'水不要大开下蛋否则蛋白会散；红糖姜是经典搭配'},
+{name:'芝麻糊',cat:'饮品甜品',stars:4,desc:'芝麻浓香，丝滑绵密',tags:[],ingredients:['黑芝麻150g','糯米粉50g','冰糖适量','水适量'],steps:['黑芝麻小火干炒至香（约10分钟）','晾凉后放入搅拌机加水打成浆','锅中倒入芝麻浆小火加热','糯米粉加水调成糊倒入搅拌','加冰糖煮至浓稠顺滑'],tip:'芝麻一定要炒香才好喝；加糯米粉让口感更浓稠'},
+];
+
+const TAG_MAP={spicy:{label:'微辣',cls:'tag-spicy'},light:{label:'清淡',cls:'tag-light'},quick:{label:'快手',cls:'tag-quick'},soup:{label:'汤品',cls:'tag-soup'},staple:{label:'主食',cls:'tag-staple'},cold:{label:'凉菜',cls:'tag-cold'},seafood:{label:'海鲜',cls:'tag-seafood'}};
+const CATS=['全部',...new Set(DISHES.map(d=>d.cat))];
+
+let currentCat='全部',searchKey='',selected={},history=[];
+const API_BASE=window.location.origin;
+let pollTimer=null;
+
+async function init(){document.getElementById('orderDate').value=new Date().toISOString().slice(0,10);updateGreeting();renderCats();renderDishes();await fetchOrders();startPolling()}
+function updateGreeting(){const h=new Date().getHours(),el=document.getElementById('greetText'),ic=document.getElementById('greetIcon');if(h<6){el.textContent='夜深了';ic.textContent='🌙'}else if(h<9){el.textContent='早上好';ic.textContent='🌅'}else if(h<12){el.textContent='上午好';ic.textContent='🌿'}else if(h<14){el.textContent='中午好';ic.textContent='☀️'}else if(h<18){el.textContent='下午好';ic.textContent='🍃'}else if(h<22){el.textContent='晚上好';ic.textContent='🌆'}else{el.textContent='夜深了';ic.textContent='🌙'}}
+
+function renderCats(){const w=document.getElementById('catTabs');w.innerHTML=CATS.map(c=>{const cnt=c==='全部'?getFiltered().length:DISHES.filter(d=>d.cat===c).filter(d=>matchSearch(d)).length;return`<button class="cat-btn${c===currentCat?' active':''}" onclick="switchCat('${c}')">${c}<span class="cat-count">(${cnt})</span></button>`}).join('')}
+function switchCat(c){currentCat=c;renderCats();renderDishes()}
+function onSearch(){searchKey=document.getElementById('searchInput').value.trim().toLowerCase();renderCats();renderDishes()}
+function matchSearch(d){if(!searchKey)return true;return d.name.toLowerCase().includes(searchKey)||d.desc.includes(searchKey)||d.ingredients.some(i=>i.includes(searchKey))||d.tags.some(t=>(TAG_MAP[t]?.label||'').includes(searchKey))}
+function getFiltered(){let list=currentCat==='全部'?DISHES:DISHES.filter(d=>d.cat===currentCat);return list.filter(d=>matchSearch(d))}
+
+function renderDishes(){const grid=document.getElementById('dishesGrid');const list=getFiltered();document.getElementById('searchCount').textContent=searchKey?`找到 ${list.length} 道菜`:`共 ${DISHES.length} 道菜`;
+grid.innerHTML=list.map(d=>{const qty=selected[d.name]||0,sel=qty>0,stars='★'.repeat(d.stars)+'☆'.repeat(5-d.stars);const tags=d.tags.map(t=>{const m=TAG_MAP[t];return m?`<span class="tag ${m.cls}">${m.label}</span>`:''}).join('');
+return`<div class="dish-card${sel?' selected':''}"><div class="dish-header"><span class="dish-name">${d.name}</span><span class="stars">${stars}</span></div><div class="dish-desc">${d.desc}</div><div class="dish-meta"><div class="dish-tags">${tags}</div><button class="recipe-btn" onclick="event.stopPropagation();showRecipe('${d.name}')">📖 做法</button></div><div class="dish-actions"><div class="qty-control"><button class="qty-btn" onclick="chgQty('${d.name}',-1)">−</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="chgQty('${d.name}',1)">+</button></div><label class="checkbox-label"><input type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation();togDish('${d.name}')"> 选择</label></div></div>`}).join('')}
+
+function togDish(n){selected[n]?delete selected[n]:selected[n]=1;renderDishes();renderSummary()}
+function chgQty(n,d){const v=(selected[n]||0)+d;v<=0?delete selected[n]:selected[n]=v;renderDishes();renderSummary()}
+function renderSummary(){const w=document.getElementById('summaryList'),c=document.getElementById('selectedCount'),e=Object.entries(selected);c.textContent=e.length;if(!e.length){w.innerHTML='<div class="empty-hint">还没有选择菜品，快去挑选吧～</div>';return}w.innerHTML=e.map(([n,q])=>`<div class="summary-chip">${n}<span class="chip-qty">×${q}</span><button class="chip-remove" onclick="rmDish('${n}')">✕</button></div>`).join('')}
+function rmDish(n){delete selected[n];renderDishes();renderSummary()}
+function clearAll(){if(!Object.keys(selected).length)return;selected={};renderDishes();renderSummary();toast('已清空所有选择')}
+
+function submitOrder(){const e=Object.entries(selected);if(!e.length)return toast('请先选择至少一道菜品');const dt=document.getElementById('orderDate').value,ml=document.getElementById('mealType').value,ps=document.getElementById('orderPerson').value;document.getElementById('modalTitle').textContent='确认提交点餐';document.getElementById('modalBody').textContent=`${ps} 在 ${dt} 的${ml}点了：${e.map(([n,q])=>n+'×'+q).join('、')}，共 ${e.length} 道菜，确认提交？`;document.getElementById('confirmModal').classList.add('open')}
+async function confirmSubmit(){const r={date:document.getElementById('orderDate').value,meal:document.getElementById('mealType').value,person:document.getElementById('orderPerson').value,dishes:{...selected}};try{const resp=await fetch(API_BASE+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)});if(!resp.ok)throw new Error('提交失败');selected={};closeModal('confirmModal');renderDishes();renderSummary();await fetchOrders();toast('🎉 点餐成功！家人可以看到了')}catch(err){toast('提交失败：'+err.message)}}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+function renderHistory(){const w=document.getElementById('historyList');if(!history.length){w.innerHTML='<div class="empty-hint">暂无历史记录</div>';return}w.innerHTML=history.map(r=>`<div class="history-item"><div class="history-info"><div class="history-date">${r.date} ${r.meal} · ${r.person}</div><div class="history-dishes">${Object.entries(r.dishes).map(([n,q])=>`<span class="history-dish-tag">${n}×${q}</span>`).join('')}</div></div><button class="history-del" onclick="delHist(${r.id})">删除</button></div>`).join('')}
+async function delHist(id){try{await fetch(API_BASE+'/api/orders/'+id,{method:'DELETE'});await fetchOrders();toast('记录已删除')}catch(err){toast('删除失败')}}
+async function fetchOrders(){try{const resp=await fetch(API_BASE+'/api/orders');if(!resp.ok)throw new Error();history=await resp.json();renderHistory()}catch(err){}}
+function startPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(fetchOrders,5000)}
+
+// ========== 做法弹窗 ==========
+function showRecipe(name){const d=DISHES.find(x=>x.name===name);if(!d)return;const stars='★'.repeat(d.stars)+'☆'.repeat(5-d.stars);const tags=d.tags.map(t=>{const m=TAG_MAP[t];return m?`<span class="tag ${m.cls}">${m.label}</span>`:''}).join(' ');
+document.getElementById('recipeContent').innerHTML=`
+<h3>📖 ${d.name} ${tags}</h3>
+<div class="recipe-stars">${stars}</div>
+<p>${d.desc}</p>
+<div class="recipe-section"><h4>🥬 食材准备</h4><ul>${d.ingredients.map(i=>'<li>'+i+'</li>').join('')}</ul></div>
+<div class="recipe-section"><h4>👨‍🍳 烹饪步骤</h4><ol>${d.steps.map(s=>'<li>'+s+'</li>').join('')}</ol></div>
+<div class="recipe-tip">💡 小贴士：${d.tip}</div>
+<div class="modal-actions" style="margin-top:18px"><button class="modal-cancel" onclick="closeModal('recipeModal')">关闭</button><button onclick="closeModal('recipeModal');chgQty('${d.name}',1)">加入点餐 +1</button></div>`;
+document.getElementById('recipeModal').classList.add('open')}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+document.getElementById('confirmModal').addEventListener('click',function(e){if(e.target===this)closeModal('confirmModal')});
+document.getElementById('recipeModal').addEventListener('click',function(e){if(e.target===this)closeModal('recipeModal')});
+init();
+</script>
+</body>
+</html>

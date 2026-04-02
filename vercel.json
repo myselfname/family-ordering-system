@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/orders/:path*", "destination": "/api/index" },
+    { "source": "/api/orders", "destination": "/api/index" }
+  ]
+}
